@@ -4,27 +4,23 @@
 } ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Formulaire principal ===== */
   .studio-form {
     max-width: 580px;
     margin: 0 auto;
   }
-
-  /* ===== Bandeau hero ===== */
   .studio-hero {
     display: flex;
     align-items: center;
@@ -55,8 +51,6 @@
     font-size: 0.68rem;
     color: #8a7266;
   }
-
-  /* ===== Champs ===== */
   .studio-field { margin-bottom: 0.85rem; }
   .studio-field label {
     display: block;
@@ -88,8 +82,6 @@
     background: #fff;
     box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.10);
   }
-
-  /* ===== Upload fichier ===== */
   .studio-file {
     padding: 0.75rem 0.85rem;
     background: #f7f1eb;
@@ -122,28 +114,12 @@
     color: #0e7d6b;
     font-weight: 700;
   }
-  .studio-file-btn {
-    flex-shrink: 0;
-    padding: 0.35rem 0.7rem;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: #ea580c;
-    background: #fff;
-    border: 1.5px solid #f97316;
-    border-radius: 7px;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-  .studio-file-btn:hover { background: rgba(249, 115, 22, 0.08); }
-
   .studio-hint {
     font-size: 0.62rem;
     color: #8a7266;
     margin: 0 0 0.85rem;
     line-height: 1.4;
   }
-
-  /* ===== Checkbox ===== */
   .studio-checkbox {
     display: flex;
     align-items: flex-start;
@@ -166,8 +142,6 @@
     flex-shrink: 0;
     cursor: pointer;
   }
-
-  /* ===== Submit ===== */
   .studio-submit {
     width: 100%;
     padding: 0.8rem 0.9rem;
@@ -191,8 +165,6 @@
     cursor: not-allowed;
     transform: none;
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 520px) {
     .studio-hero { padding: 0.75rem; gap: 0.55rem; }
     .studio-hero-icon { width: 34px; height: 34px; font-size: 1rem; }
@@ -211,8 +183,6 @@
 <form method="post" enctype="multipart/form-data" class="studio-form" id="studioForm">
   <?= client_csrf_field() ?>
   <input type="hidden" name="action" value="video_publish">
-
-  <!-- Bandeau gradient -->
   <div class="studio-hero">
     <div class="studio-hero-icon" aria-hidden="true">🎬</div>
     <div class="studio-hero-text">
@@ -220,24 +190,21 @@
       <span>Vidéo modérée avant publication</span>
     </div>
   </div>
-
   <div class="studio-field">
     <label for="videoTitle">Titre de la vidéo</label>
     <input id="videoTitle" name="titre" type="text" maxlength="180" required
            placeholder="Ex : Les chutes de Man en saison des pluies">
   </div>
-
   <div class="studio-field">
     <label for="videoDesc">Description</label>
     <textarea id="videoDesc" name="description" rows="4" maxlength="2000"
               placeholder="Racontez votre expérience…"></textarea>
   </div>
-
   <div class="studio-file" id="studioFile">
     <div class="studio-file-row">
       <span class="studio-file-icon" aria-hidden="true">📼</span>
       <span class="studio-file-label" id="studioFileName">
-        Choisir une vidéo (MP4, WebM ou MOV)
+        Choisir une vidéo
       </span>
       <label for="videoFile" class="studio-file-btn">Parcourir</label>
       <input id="videoFile" name="video" type="file"
@@ -245,14 +212,11 @@
     </div>
   </div>
   <p class="studio-hint">Taille maximale : 100 Mo. La vidéo sera modérée avant publication.</p>
-
   <label class="studio-checkbox">
     <input type="checkbox" name="rights" value="1" required>
     <span>Je confirme détenir les droits de diffusion de cette vidéo.</span>
   </label>
-
   <button type="submit" class="studio-submit">
-     Envoyer pour modération
+    Envoyer pour modération
   </button>
 </form>
-

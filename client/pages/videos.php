@@ -1,9 +1,7 @@
 <?php
-// ===== Chargement du feed =====
 $feed   = ClientApi::data($api->request('GET', 'api/videos?page=1&per_page=12'));
 $videos = is_array($feed['items'] ?? null) ? $feed['items'] : [];
 
-// Helper URL média absolue
 $mediaUrl = static function (string $path): string {
     if ($path === '') return '';
     if (preg_match('#^https?://#i', $path)) return $path;
@@ -12,24 +10,22 @@ $mediaUrl = static function (string $path): string {
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
     margin: 0;
     padding: 0;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
     background: #000;
   }
-
-  /* ===== Topbar fixe ===== */
   .video-topbar {
     position: fixed;
     top: 0;
@@ -67,8 +63,6 @@ $mediaUrl = static function (string $path): string {
     pointer-events: auto;
   }
   .video-topbar-cta:hover { background: rgba(249, 115, 22, 0.85); }
-
-  /* ===== Feed scroll-snap ===== */
   .video-feed {
     position: relative;
     height: 100dvh;
@@ -82,7 +76,6 @@ $mediaUrl = static function (string $path): string {
     -webkit-overflow-scrolling: touch;
   }
   .video-feed::-webkit-scrollbar { display: none; }
-
   .video-slide {
     position: relative;
     width: 100%;
@@ -95,7 +88,6 @@ $mediaUrl = static function (string $path): string {
     align-items: center;
     justify-content: center;
   }
-
   .video-media {
     position: absolute;
     inset: 0;
@@ -104,7 +96,6 @@ $mediaUrl = static function (string $path): string {
     justify-content: center;
     background: #000;
   }
-
   .video-player,
   .video-poster {
     width: 100%;
@@ -113,7 +104,6 @@ $mediaUrl = static function (string $path): string {
     display: block;
     background: #000;
   }
-
   .video-error {
     display: flex;
     flex-direction: column;
@@ -122,8 +112,6 @@ $mediaUrl = static function (string $path): string {
   }
   .video-error span { font-size: 2.5rem; margin-bottom: 0.4rem; }
   .video-error p { margin: 0; font-size: 0.78rem; }
-
-  /* Overlay lecture */
   .video-play-overlay {
     position: absolute;
     top: 50%;
@@ -146,8 +134,6 @@ $mediaUrl = static function (string $path): string {
     display: flex;
     transform: translate(-50%, -50%) scale(1);
   }
-
-  /* Dégradé bas */
   .video-gradient {
     position: absolute;
     left: 0;
@@ -157,8 +143,6 @@ $mediaUrl = static function (string $path): string {
     background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.87));
     pointer-events: none;
   }
-
-  /* Infos bas-gauche */
   .video-info {
     position: absolute;
     left: 14px;
@@ -206,8 +190,6 @@ $mediaUrl = static function (string $path): string {
     transition: color 0.15s ease;
   }
   .video-info-comments:hover { color: #ea580c; }
-
-  /* Actions droite */
   .video-actions {
     position: absolute;
     right: 10px;
@@ -235,7 +217,6 @@ $mediaUrl = static function (string $path): string {
   }
   .video-action-btn:hover { transform: scale(1.1); }
   .video-action-btn:active { transform: scale(0.9); }
-
   .video-action-icon {
     font-size: 1.55rem;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
@@ -249,7 +230,6 @@ $mediaUrl = static function (string $path): string {
     40%  { transform: scale(1.35); }
     100% { transform: scale(1); }
   }
-
   .video-action-count {
     color: #fff;
     font-size: 0.65rem;
@@ -257,8 +237,6 @@ $mediaUrl = static function (string $path): string {
     margin-bottom: 0.4rem;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
   }
-
-  /* ===== État vide ===== */
   .video-empty {
     position: relative;
     min-height: 100dvh;
@@ -321,8 +299,6 @@ $mediaUrl = static function (string $path): string {
     font-size: 0.65rem !important;
     margin-top: 1.25rem !important;
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 520px) {
     .video-info { left: 12px; right: 60px; bottom: 22px; }
     .video-info-title { font-size: 0.85rem; }
@@ -341,7 +317,6 @@ $mediaUrl = static function (string $path): string {
 </style>
 
 <?php if (!$videos): ?>
-  <!-- ===== État vide ===== -->
   <section class="video-empty">
     <div class="video-empty-inner">
       <div class="video-empty-icon" aria-hidden="true">🎬</div>
@@ -362,7 +337,6 @@ $mediaUrl = static function (string $path): string {
     </div>
   </section>
 <?php else: ?>
-  <!-- ===== Feed vertical scroll-snap ===== -->
   <div class="video-feed" id="videoFeed">
     <?php foreach ($videos as $i => $video): ?>
       <?php
@@ -378,7 +352,6 @@ $mediaUrl = static function (string $path): string {
         $poster   = $mediaUrl((string)($video['miniature_url'] ?? ''));
       ?>
       <article class="video-slide" data-video-id="<?= $vid ?>">
-        <!-- Média -->
         <div class="video-media">
           <?php if ($media !== ''): ?>
             <video
@@ -397,15 +370,9 @@ $mediaUrl = static function (string $path): string {
               <p>Lecture impossible</p>
             </div>
           <?php endif; ?>
-
-          <!-- Overlay de lecture (pause) -->
           <div class="video-play-overlay" aria-hidden="true">▶</div>
         </div>
-
-        <!-- Dégradé bas -->
         <div class="video-gradient" aria-hidden="true"></div>
-
-        <!-- Infos en bas à gauche -->
         <div class="video-info">
           <h2 class="video-info-title"><?= client_h($title) ?></h2>
           <?php if ($author !== '' || $dest !== ''): ?>
@@ -421,8 +388,6 @@ $mediaUrl = static function (string $path): string {
             Voir les commentaires →
           </a>
         </div>
-
-        <!-- Actions à droite -->
         <div class="video-actions">
           <?php if (!empty($user)): ?>
             <form method="post" class="video-action-form">
@@ -443,7 +408,6 @@ $mediaUrl = static function (string $path): string {
             </a>
           <?php endif; ?>
           <span class="video-action-count"><?= $likes ?></span>
-
           <a class="video-action-btn" href="?page=video&amp;id=<?= $vid ?>" title="Commentaires">
             <span class="video-action-icon">💬</span>
           </a>
@@ -453,4 +417,3 @@ $mediaUrl = static function (string $path): string {
     <?php endforeach; ?>
   </div>
 <?php endif; ?>
-

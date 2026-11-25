@@ -17,7 +17,6 @@ try {
     return;
 }
 
-// ===== Helper couleur statut =====
 $statusColor = static function (?string $status): string {
     return match (mb_strtolower((string)$status)) {
         'confirmee', 'confirmé', 'confirmée' => '#2E7D32',
@@ -28,21 +27,19 @@ $statusColor = static function (?string $status): string {
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Header ===== */
   .page-header {
     display: flex;
     align-items: flex-start;
@@ -78,8 +75,6 @@ $statusColor = static function (?string $status): string {
     color: #8a7266;
     margin: 0;
   }
-
-  /* ===== Liste réservations ===== */
   .reservations-list {
     display: flex;
     flex-direction: column;
@@ -164,8 +159,6 @@ $statusColor = static function (?string $status): string {
     font-weight: 800;
     color: #1c1410;
   }
-
-  /* ===== États vides ===== */
   .panel, .empty-panel {
     background: #fff;
     border: 1px solid #f1e4d8;
@@ -212,8 +205,6 @@ $statusColor = static function (?string $status): string {
     transition: transform 0.15s ease;
   }
   .btn-go:hover { transform: translateY(-1px); }
-
-  /* ===== Responsive ===== */
   @media (max-width: 520px) {
     .page-title { font-size: 1rem; }
     .reservation-card { padding: 0.6rem 0.7rem; gap: 0.55rem; }

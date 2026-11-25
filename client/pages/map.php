@@ -1,9 +1,7 @@
 <?php
-// ===== Chargement des destinations =====
 $payload = ClientApi::data($api->request('GET', 'api/destinations?page=1&per_page=12'));
 $items   = is_array($payload['items'] ?? null) ? $payload['items'] : [];
 
-// Helper : construit l'URL Google Maps
 $gmapsUrl = static function (array $item): string {
     $query = trim((string)($item['nom'] ?? '') . ', ' . (string)($item['localite'] ?? '') . ', Côte d’Ivoire');
     return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query);
@@ -11,21 +9,19 @@ $gmapsUrl = static function (array $item): string {
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Bandeau info ===== */
   .panel {
     background: #fff;
     border: 1px solid #f1e4d8;
@@ -65,8 +61,6 @@ $gmapsUrl = static function (array $item): string {
     line-height: 1.45;
     margin: 0;
   }
-
-  /* ===== Grille des cartes ===== */
   .map-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -134,8 +128,6 @@ $gmapsUrl = static function (array $item): string {
     white-space: nowrap;
     display: block;
   }
-
-  /* ===== Actions ===== */
   .map-card-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -183,8 +175,6 @@ $gmapsUrl = static function (array $item): string {
     background: rgba(249, 115, 22, 0.08);
     transform: translateY(-1px);
   }
-
-  /* ===== État vide ===== */
   .map-empty { padding: 1rem 0.8rem; }
   .empty { text-align: center; padding: 0.75rem 0.4rem; }
   .empty-icon {
@@ -211,8 +201,6 @@ $gmapsUrl = static function (array $item): string {
     margin: 0;
     line-height: 1.4;
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 640px) {
     .map-grid {
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -230,7 +218,6 @@ $gmapsUrl = static function (array $item): string {
   }
 </style>
 
-<!-- ===== Bandeau informatif ===== -->
 <section class="panel map-info">
   <div class="map-info-row">
     <span class="map-info-icon" aria-hidden="true">ℹ️</span>
@@ -241,7 +228,6 @@ $gmapsUrl = static function (array $item): string {
   </div>
 </section>
 
-<!-- ===== Liste des destinations ===== -->
 <?php if (!$items): ?>
   <section class="panel map-empty">
     <div class="empty">
@@ -261,7 +247,6 @@ $gmapsUrl = static function (array $item): string {
             <span class="map-card-locality"><?= client_h($item['localite'] ?? '') ?></span>
           </div>
         </div>
-
         <div class="map-card-actions">
           <a class="btn-details"
              href="?page=destination&amp;id=<?= (int)$item['id'] ?>">

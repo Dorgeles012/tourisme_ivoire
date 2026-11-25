@@ -1,14 +1,9 @@
 <?php
-// ===== Récupération des données =====
 $payload = ClientApi::data($api->request('GET', 'api/destinations?page=1&per_page=6'));
 $featured = is_array($payload['items'] ?? null) ? $payload['items'] : [];
 
-// ===== Features =====
 $features = [
-    ['icon' => '📰', 'title' => 'Actualités', 'subtitle' => 'Les nouveautés touristiques', 'color' => '#2E86AB', 'href' => '?page=actualites'],
-    ['icon' => '🏷️', 'title' => 'Promotions', 'subtitle' => 'Offres du moment', 'color' => '#16A085', 'href' => '?page=promotions'],
-    ['icon' => '🏨', 'title' => 'Hébergements', 'subtitle' => 'Où séjourner', 'color' => '#27AE60', 'href' => '?page=hebergements'],
-    ['icon' => '🥾', 'title' => 'Activités', 'subtitle' => 'Expériences à vivre', 'color' => '#7F8C8D', 'href' => '?page=activites'],
+    ['icon' => '✦', 'title' => 'À découvrir', 'subtitle' => 'Actualités, offres et expériences', 'color' => '#2E86AB', 'href' => '?page=decouvrir'],
     ['icon' => '🚌', 'title' => 'Transport',  'subtitle' => 'Rechercher et réserver',        'color' => '#2E86AB', 'href' => '?page=transport'],
     ['icon' => '🏛️', 'title' => 'Patrimoine', 'subtitle' => 'Visites et contenus culturels', 'color' => '#16A085', 'href' => '?page=heritage'],
     ['icon' => '🗺️', 'title' => 'Carte',      'subtitle' => 'Explorer les lieux sur la carte','color' => '#27AE60', 'href' => '?page=map'],
@@ -16,7 +11,6 @@ $features = [
     ['icon' => '⚙️', 'title' => 'Paramètres', 'subtitle' => 'Thème et accessibilité',         'color' => '#7F8C8D', 'href' => '?page=settings'],
 ];
 
-// ===== Images du hero =====
 $heroImages = [
     'lib/images/Stade.jfif',
     'lib/images/basilique.jpg',
@@ -25,13 +19,6 @@ $heroImages = [
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
-  html, body {
-    overflow-x: hidden;
-    max-width: 100vw;
-  }
-  *, *::before, *::after { box-sizing: border-box; }
-
   :root {
     --dash-primary: #f97316;
     --dash-primary-hover: #ea580c;
@@ -45,16 +32,20 @@ $heroImages = [
     --dash-radius-xl: 16px;
     --dash-shadow: 0 2px 10px -4px rgba(234, 88, 12, 0.12);
     --dash-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-scale: 0.85;
   }
-
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  html { font-size: calc(1rem * var(--font-scale)); }
+  *, *::before, *::after { box-sizing: border-box; }
   body {
     font-family: var(--dash-font);
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: var(--dash-text);
   }
-
-  /* ===== HERO BANNER ===== */
   .hero-banner {
     position: relative;
     border-radius: var(--dash-radius-xl);
@@ -77,16 +68,12 @@ $heroImages = [
     transition: opacity 0.7s ease-in-out;
   }
   .hero-slide.active { opacity: 1; }
-
   .hero-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg,
-      rgba(0, 0, 0, 0.72) 0%,
-      rgba(0, 0, 0, 0.08) 100%);
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.08) 100%);
     z-index: 1;
   }
-
   .hero-decorations {
     position: absolute;
     inset: 0;
@@ -97,14 +84,11 @@ $heroImages = [
   .hero-circle {
     position: absolute;
     border-radius: 50%;
-    background: radial-gradient(circle,
-      rgba(255, 255, 255, 0.10) 0%,
-      rgba(255, 255, 255, 0) 70%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 70%);
   }
   .circle-1 { width: 150px; height: 150px; top: -35px; right: -35px; }
   .circle-2 { width: 100px; height: 100px; bottom: -25px; left: 25px; }
   .circle-3 { width: 50px;  height: 50px;  top: 55px;  left: 55px; }
-
   .hero-content {
     position: relative;
     z-index: 3;
@@ -159,8 +143,6 @@ $heroImages = [
     transform: translateY(-1px);
     box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
   }
-
-  /* ===== PANEL ===== */
   .panel {
     background: var(--dash-bg);
     border: 1px solid var(--dash-border);
@@ -195,8 +177,6 @@ $heroImages = [
     white-space: nowrap;
   }
   .text-link:hover { color: var(--dash-primary-hover); }
-
-  /* ===== FEATURE SHOWCASE ===== */
   .feature-showcase {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -228,9 +208,7 @@ $heroImages = [
     justify-content: center;
     width: 36px;
     height: 36px;
-    background: linear-gradient(135deg,
-      color-mix(in srgb, var(--feature-color) 20%, transparent),
-      color-mix(in srgb, var(--feature-color) 6%, transparent));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--feature-color) 20%, transparent), color-mix(in srgb, var(--feature-color) 6%, transparent));
     border-radius: 10px;
   }
   .feature-icon { font-size: 0.95rem; line-height: 1; }
@@ -264,8 +242,6 @@ $heroImages = [
     color: rgba(28, 20, 16, 0.3);
     line-height: 1;
   }
-
-  /* ===== GRILLE DESTINATIONS ===== */
   .feature-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -328,8 +304,6 @@ $heroImages = [
     transform: translateY(-1px);
     box-shadow: 0 5px 14px rgba(234, 88, 12, 0.4);
   }
-
-  /* ===== ÉTAT VIDE ===== */
   .empty { text-align: center; padding: 0.75rem 0.4rem; }
   .empty-icon {
     display: inline-flex;
@@ -349,8 +323,6 @@ $heroImages = [
     color: var(--dash-text);
     margin: 0 0 0.4rem;
   }
-
-  /* ===== RESPONSIVE ===== */
   @media (max-width: 768px) {
     .feature-showcase { grid-template-columns: 1fr; }
     .hero-title { font-size: 1.25rem; }
@@ -370,12 +342,11 @@ $heroImages = [
   }
 </style>
 
-<!-- ===== HERO ===== -->
 <section class="hero-banner" id="heroBanner">
   <div class="hero-slides">
     <?php foreach ($heroImages as $idx => $img): ?>
       <div class="hero-slide <?= $idx === 0 ? 'active' : '' ?>"
-           style="background-image: url('<?= client_h($img) ?>')"></div>
+          style="background-image: url('<?= client_h($img) ?>')"></div>
     <?php endforeach; ?>
   </div>
   <div class="hero-overlay"></div>
@@ -394,7 +365,6 @@ $heroImages = [
   </div>
 </section>
 
-<!-- ===== QUE VOULEZ-VOUS FAIRE ? ===== -->
 <section class="panel">
   <header class="panel-head">
     <h2 class="section-title">Que voulez-vous faire ?</h2>
@@ -402,7 +372,7 @@ $heroImages = [
   <div class="feature-showcase">
     <?php foreach ($features as $f): ?>
       <a class="feature-card-modern" href="<?= client_h($f['href']) ?>"
-         style="--feature-color: <?= client_h($f['color']) ?>">
+        style="--feature-color: <?= client_h($f['color']) ?>">
         <div class="feature-icon-wrapper">
           <span class="feature-icon"><?= $f['icon'] ?></span>
         </div>
@@ -416,7 +386,6 @@ $heroImages = [
   </div>
 </section>
 
-<!-- ===== DESTINATIONS ===== -->
 <section class="panel">
   <header class="panel-head">
     <h2 class="section-title">Destinations à découvrir</h2>
@@ -428,7 +397,7 @@ $heroImages = [
         <article class="feature-card">
           <?php if (!empty($destination['image_principale'])): ?>
             <img src="<?= client_h($destination['image_principale']) ?>"
-                 alt="<?= client_h($destination['nom'] ?? '') ?>" loading="lazy">
+                alt="<?= client_h($destination['nom'] ?? '') ?>" loading="lazy">
           <?php endif; ?>
           <div class="feature-card-body">
             <span class="eyebrow"><?= client_h($destination['localite'] ?? '') ?></span>
@@ -445,4 +414,3 @@ $heroImages = [
     </div>
   <?php endif; ?>
 </section>
-

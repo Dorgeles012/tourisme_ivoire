@@ -6,21 +6,19 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Panneaux ===== */
   .fav-panel,
   .fav-discover {
     background: #fff;
@@ -34,7 +32,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     overflow: hidden;
   }
   .fav-discover { margin-top: 0.85rem; }
-
   .panel-head {
     margin-bottom: 0.75rem;
     padding-bottom: 0.55rem;
@@ -46,8 +43,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     color: #1c1410;
     margin: 0;
   }
-
-  /* ===== Grille favoris ===== */
   .fav-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -55,7 +50,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     width: 100%;
     max-width: 100%;
   }
-
   .fav-card {
     display: flex;
     flex-direction: column;
@@ -71,7 +65,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     box-shadow: 0 5px 14px -4px rgba(234, 88, 12, 0.18);
     transform: translateY(-2px);
   }
-
   .fav-card-img {
     width: 100%;
     aspect-ratio: 16 / 10;
@@ -86,7 +79,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     transition: transform 0.35s ease;
   }
   .fav-card:hover .fav-card-img img { transform: scale(1.04); }
-
   .fav-card-body {
     padding: 0.6rem 0.7rem 0.4rem;
     flex: 1;
@@ -119,12 +111,9 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-
   .fav-card-action {
     padding: 0 0.7rem 0.6rem;
   }
-
-  /* ===== Bouton retirer ===== */
   .btn-outline {
     display: inline-flex;
     align-items: center;
@@ -144,8 +133,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
   .btn-outline:hover {
     background: rgba(249, 115, 22, 0.08);
   }
-
-  /* ===== Liste découvrir ===== */
   .fav-list {
     display: flex;
     flex-direction: column;
@@ -153,7 +140,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     width: 100%;
     max-width: 100%;
   }
-
   .fav-row {
     display: flex;
     align-items: center;
@@ -170,7 +156,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     background: #fff;
     border-color: #f1e4d8;
   }
-
   .fav-row-content {
     min-width: 0;
     flex: 1;
@@ -191,8 +176,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
-  /* ===== Bouton ajouter ===== */
   .btn-add {
     display: inline-flex;
     align-items: center;
@@ -214,8 +197,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     transform: translateY(-1px);
     box-shadow: 0 4px 12px -2px rgba(234, 88, 12, 0.4);
   }
-
-  /* ===== Badge ===== */
   .badge {
     display: inline-flex;
     align-items: center;
@@ -232,8 +213,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     background: #ecfdf5;
     color: #047857;
   }
-
-  /* ===== État vide ===== */
   .empty {
     text-align: center;
     padding: 1rem 0.6rem;
@@ -268,8 +247,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
     margin: 0;
     line-height: 1.4;
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 520px) {
     .fav-panel,
     .fav-discover {
@@ -294,7 +271,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
   <header class="panel-head">
     <h2 class="section-title">Vos destinations enregistrées</h2>
   </header>
-
   <?php if (!$rows): ?>
     <div class="empty">
       <div class="empty-icon">♡</div>
@@ -312,7 +288,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
                    loading="lazy">
             </div>
           <?php endif; ?>
-
           <div class="fav-card-body">
             <h3><?= client_h($r['nom'] ?? '') ?></h3>
             <p class="fav-card-meta">
@@ -320,7 +295,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
             </p>
             <p class="fav-card-desc"><?= client_h(mb_strimwidth((string)($r['description'] ?? ''), 0, 120, '…')) ?></p>
           </div>
-
           <form method="post" class="fav-card-action">
             <?= client_csrf_field() ?>
             <input type="hidden" name="action" value="favorite_remove">
@@ -337,7 +311,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
   <header class="panel-head">
     <h2 class="section-title">Découvrir d’autres destinations</h2>
   </header>
-
   <?php if (!$destinations): ?>
     <p class="fav-empty-text">Aucune destination publiée n’est disponible actuellement.</p>
   <?php else: ?>
@@ -350,7 +323,6 @@ $savedIds = array_fill_keys(array_map(static fn($r) => (int)$r['id'], is_array($
               <?= client_h($d['localite'] ?? '') ?> · <?= client_h($d['categorie'] ?? '') ?>
             </div>
           </div>
-
           <?php if (isset($savedIds[(int)$d['id']])): ?>
             <span class="badge good">Dans vos favoris</span>
           <?php else: ?>

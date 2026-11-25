@@ -1,5 +1,4 @@
 <?php
-// ===== Récupération du profil =====
 $profile = null;
 $errorMessage = null;
 if ($user) {
@@ -12,7 +11,6 @@ if ($user) {
     }
 }
 
-// ===== Helpers =====
 $initials = static function (array $p): string {
     $first = trim((string)($p['prenom'] ?? ''));
     $last  = trim((string)($p['nom'] ?? ''));
@@ -29,7 +27,6 @@ if (!empty($profile['avatar_url'])) {
         : rtrim((string)($api->baseUrl ?? ''), '/') . '/' . ltrim($raw, '/');
 }
 
-// ===== Traitement POST (avatar + update) =====
 $flash     = null;
 $openModal = false;
 
@@ -80,21 +77,19 @@ $ini       = $profile ? $initials($profile) : '?';
 ?>
 
 <style>
-  /* ===== Reset global ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== VERROUILLAGE TOTAL DU SCROLL ARRIÈRE ===== */
   html.modal-open,
   body.modal-open {
     overflow: hidden !important;
@@ -109,8 +104,6 @@ $ini       = $profile ? $initials($profile) : '?';
     width: 100%;
     height: 100vh;
   }
-
-  /* ===== Flash ===== */
   .flash {
     padding: 0.6rem 0.85rem;
     border-radius: 8px;
@@ -128,8 +121,6 @@ $ini       = $profile ? $initials($profile) : '?';
     border: 1px solid rgba(192, 57, 43, 0.25);
     color: #c0392b;
   }
-
-  /* ===== HERO ===== */
   .profile-hero {
     position: relative;
     border-radius: 16px;
@@ -162,7 +153,6 @@ $ini       = $profile ? $initials($profile) : '?';
   .profile-hero-guest .blob-3 { width: 50px;  height: 50px;  top: 95px; left: 30px; }
   .profile-hero-auth .blob-1 { width: 140px; height: 140px; top: -30px; right: -30px; }
   .profile-hero-auth .blob-2 { width: 130px; height: 130px; bottom: -45px; left: -30px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 70%); }
-
   .profile-hero-content { position: relative; z-index: 1; }
   .profile-guest-avatar {
     width: 60px; height: 60px;
@@ -190,8 +180,6 @@ $ini       = $profile ? $initials($profile) : '?';
     line-height: 1.4;
     margin: 0;
   }
-
-  /* ===== AUTH HERO ===== */
   .profile-hero-auth-content {
     position: relative;
     z-index: 1;
@@ -262,8 +250,6 @@ $ini       = $profile ? $initials($profile) : '?';
     background: rgba(255,255,255,0.32);
     transform: scale(1.05);
   }
-
-  /* ===== STATS ===== */
   .profile-stats-wrap {
     margin: -1.75rem 0.6rem 0.85rem;
     position: relative;
@@ -314,8 +300,6 @@ $ini       = $profile ? $initials($profile) : '?';
     height: 40px;
     background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.10), rgba(0,0,0,0));
   }
-
-  /* ===== FEATURE CARDS ===== */
   .profile-cta-wrap { margin-bottom: 0.4rem; }
   .profile-features-list {
     display: flex;
@@ -398,8 +382,6 @@ $ini       = $profile ? $initials($profile) : '?';
     transition: transform 0.15s ease;
   }
   .profile-btn-primary:hover { transform: translateY(-1px); }
-
-  /* ===== LOGOUT ===== */
   .profile-logout-wrap {
     margin: 0.85rem 0 1.75rem;
   }
@@ -424,7 +406,6 @@ $ini       = $profile ? $initials($profile) : '?';
     background: rgba(192, 57, 43, 0.06);
     border-color: rgba(192, 57, 43, 0.6);
   }
-
   .profile-error-note {
     display: flex;
     align-items: center;
@@ -436,8 +417,6 @@ $ini       = $profile ? $initials($profile) : '?';
     margin: 0.4rem 0 1.25rem;
     padding: 0 0.85rem;
   }
-
-  /* ===== MODAL ===== */
   .profile-edit-dialog {
     width: min(480px, calc(100vw - 1.5rem));
     max-height: min(90vh, 720px);
@@ -456,16 +435,12 @@ $ini       = $profile ? $initials($profile) : '?';
     inset: 0;
     margin: auto;
   }
-  .profile-edit-dialog::-webkit-scrollbar {
-    display: none;
-  }
+  .profile-edit-dialog::-webkit-scrollbar { display: none; }
   .profile-edit-dialog::backdrop {
     background: rgba(17, 24, 39, 0.58);
     backdrop-filter: blur(3px);
   }
-  .profile-edit-dialog[open] {
-    animation: dialogIn 0.2s ease;
-  }
+  .profile-edit-dialog[open] { animation: dialogIn 0.2s ease; }
   @keyframes dialogIn {
     from { opacity: 0; transform: translateY(8px) scale(0.98); }
     to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -502,7 +477,6 @@ $ini       = $profile ? $initials($profile) : '?';
     transition: background 0.15s ease;
   }
   .profile-edit-modal-close:hover { background: #fcd9b5; }
-
   .profile-edit-avatar-form {
     display: flex;
     align-items: center;
@@ -559,7 +533,6 @@ $ini       = $profile ? $initials($profile) : '?';
     transition: transform 0.15s ease;
   }
   .profile-edit-avatar-submit:hover { transform: translateY(-1px); }
-
   .profile-edit-form {
     display: grid;
     gap: 0.8rem;
@@ -610,8 +583,6 @@ $ini       = $profile ? $initials($profile) : '?';
     transform: translateY(-1px);
     box-shadow: 0 6px 16px -3px rgba(234, 88, 12, 0.5);
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 640px) {
     .profile-hero-title { font-size: 1.3rem; }
     .profile-hero-guest { min-height: 230px; padding: 1rem 0.95rem; }
@@ -649,19 +620,16 @@ $ini       = $profile ? $initials($profile) : '?';
 <?php endif; ?>
 
 <?php if (!$profile): ?>
-  <!-- ===== Vue non authentifiée ===== -->
   <section class="profile-hero profile-hero-guest">
     <span class="profile-blob blob-1" aria-hidden="true"></span>
     <span class="profile-blob blob-2" aria-hidden="true"></span>
     <span class="profile-blob blob-3" aria-hidden="true"></span>
-
     <div class="profile-hero-content">
       <div class="profile-guest-avatar" aria-hidden="true">👤</div>
       <h1 class="profile-hero-title">Mon espace voyageur</h1>
       <p class="profile-hero-subtitle">Connectez-vous pour accéder à votre profil</p>
     </div>
   </section>
-
   <div class="profile-cta-wrap">
     <article class="profile-feature-card profile-feature-cta">
       <div class="profile-feature-head">
@@ -678,7 +646,6 @@ $ini       = $profile ? $initials($profile) : '?';
       </a>
     </article>
   </div>
-
   <div class="profile-features-list">
     <a class="profile-feature-card" href="?page=login">
       <div class="profile-feature-head">
@@ -711,15 +678,12 @@ $ini       = $profile ? $initials($profile) : '?';
       </div>
     </a>
   </div>
-
   <?php if ($errorMessage): ?>
     <p class="profile-error-note" role="alert">
       <span aria-hidden="true">ℹ️</span> <?= client_h($errorMessage) ?>
     </p>
   <?php endif; ?>
-
 <?php else: ?>
-  <!-- ===== Vue authentifiée ===== -->
   <?php
     $fullName = trim($prenom . ' ' . $nom) ?: 'Mon profil';
     $email    = (string)($profile['email'] ?? '');
@@ -727,11 +691,9 @@ $ini       = $profile ? $initials($profile) : '?';
     $favoris  = (int)($profile['favoris'] ?? 0);
     $points   = (int)($profile['points'] ?? 0);
   ?>
-
   <section class="profile-hero profile-hero-auth">
     <span class="profile-blob blob-1" aria-hidden="true"></span>
     <span class="profile-blob blob-2" aria-hidden="true"></span>
-
     <div class="profile-hero-auth-content">
       <div class="profile-auth-avatar">
         <?php if ($avatarUrl !== ''): ?>
@@ -740,14 +702,12 @@ $ini       = $profile ? $initials($profile) : '?';
           <span class="profile-auth-initials"><?= client_h($ini) ?></span>
         <?php endif; ?>
       </div>
-
       <div class="profile-auth-info">
         <h1 class="profile-auth-name"><?= client_h($fullName) ?></h1>
         <p class="profile-auth-email">
           <span aria-hidden="true">✉️</span> <?= client_h($email) ?>
         </p>
       </div>
-
       <button class="profile-auth-edit" type="button" title="Modifier le profil"
               aria-label="Modifier le profil" aria-haspopup="dialog"
               aria-controls="profileEditDialog" data-profile-edit-open>
@@ -755,7 +715,6 @@ $ini       = $profile ? $initials($profile) : '?';
       </button>
     </div>
   </section>
-
   <div class="profile-stats-wrap">
     <div class="profile-stats">
       <div class="profile-stat">
@@ -777,7 +736,6 @@ $ini       = $profile ? $initials($profile) : '?';
       </div>
     </div>
   </div>
-
   <div class="profile-features-list">
     <a class="profile-feature-card" href="?page=passport">
       <div class="profile-feature-head">
@@ -830,7 +788,6 @@ $ini       = $profile ? $initials($profile) : '?';
       </div>
     </a>
   </div>
-
   <form method="post" class="profile-logout-wrap" action="?page=logout"
         data-confirm="Voulez-vous vous déconnecter ?">
     <?= client_csrf_field() ?>
@@ -839,14 +796,11 @@ $ini       = $profile ? $initials($profile) : '?';
       <span aria-hidden="true">🚪</span> Se déconnecter
     </button>
   </form>
-
-  <!-- ===== MODAL D'ÉDITION ===== -->
   <dialog class="profile-edit-dialog"
           id="profileEditDialog"
           data-profile-edit-dialog
           <?= $openModal ? 'open' : '' ?>
           aria-labelledby="profileEditTitle">
-
     <header class="profile-edit-modal-header">
       <div>
         <h2 id="profileEditTitle">Modifier mon profil</h2>
@@ -855,7 +809,6 @@ $ini       = $profile ? $initials($profile) : '?';
       <button class="profile-edit-modal-close" type="button" aria-label="Fermer"
               data-profile-edit-close>×</button>
     </header>
-
     <form class="profile-edit-avatar-form" method="post" action="?page=profile"
           enctype="multipart/form-data">
       <?= client_csrf_field() ?>
@@ -874,7 +827,6 @@ $ini       = $profile ? $initials($profile) : '?';
       </div>
       <button class="profile-edit-avatar-submit" type="submit">Changer</button>
     </form>
-
     <form class="profile-edit-form" method="post" action="?page=profile">
       <?= client_csrf_field() ?>
       <input type="hidden" name="action" value="update_profile">
@@ -903,14 +855,10 @@ $ini       = $profile ? $initials($profile) : '?';
 (function () {
   const dialog = document.getElementById('profileEditDialog');
   if (!dialog) return;
-
   const openBtns = document.querySelectorAll('[data-profile-edit-open]');
   const closeBtn = dialog.querySelector('[data-profile-edit-close]');
-
   let savedScrollY = 0;
   let isLocked = false;
-
-  // ===== BLOQUE MOLETTE / TOUCH / CLAVIER EN ARRIÈRE =====
   function preventScroll(e) {
     if (!isLocked) return;
     if (dialog.contains(e.target)) return;
@@ -918,11 +866,9 @@ $ini       = $profile ? $initials($profile) : '?';
     e.stopPropagation();
     return false;
   }
-
   window.addEventListener('wheel', preventScroll, { passive: false, capture: true });
   window.addEventListener('mousewheel', preventScroll, { passive: false, capture: true });
   window.addEventListener('touchmove', preventScroll, { passive: false, capture: true });
-
   window.addEventListener('keydown', function (e) {
     if (!isLocked) return;
     if (dialog.contains(e.target)) return;
@@ -932,8 +878,6 @@ $ini       = $profile ? $initials($profile) : '?';
       e.stopPropagation();
     }
   }, { capture: true });
-
-  // ===== VERROUILLER =====
   function lockScroll() {
     if (isLocked) return;
     isLocked = true;
@@ -942,8 +886,6 @@ $ini       = $profile ? $initials($profile) : '?';
     document.body.classList.add('modal-open');
     document.documentElement.classList.add('modal-open');
   }
-
-  // ===== DÉVERROUILLER =====
   function unlockScroll() {
     if (!isLocked) return;
     isLocked = false;
@@ -952,8 +894,6 @@ $ini       = $profile ? $initials($profile) : '?';
     document.body.style.removeProperty('--scroll-y');
     window.scrollTo(0, savedScrollY);
   }
-
-  // ===== OUVRIR =====
   openBtns.forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
@@ -965,36 +905,26 @@ $ini       = $profile ? $initials($profile) : '?';
       }
     });
   });
-
-  // ===== FERMER via × =====
   if (closeBtn) {
     closeBtn.addEventListener('click', function () {
       if (typeof dialog.close === 'function') dialog.close();
       else dialog.removeAttribute('open');
     });
   }
-
-  // ===== FERMER via backdrop =====
   dialog.addEventListener('click', function (e) {
     if (e.target === dialog) {
       if (typeof dialog.close === 'function') dialog.close();
       else dialog.removeAttribute('open');
     }
   });
-
-  // ===== DÉVERROUILLER À LA FERMETURE =====
   dialog.addEventListener('close', unlockScroll);
   dialog.addEventListener('cancel', unlockScroll);
-
-  // Fallback si pas de <dialog> natif
   if (typeof dialog.showModal !== 'function') {
     const observer = new MutationObserver(function () {
       if (!dialog.hasAttribute('open')) unlockScroll();
     });
     observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
   }
-
-  // ===== RÉOUVERTURE AUTO APRÈS POST =====
   <?php if ($openModal): ?>
   requestAnimationFrame(function () {
     lockScroll();

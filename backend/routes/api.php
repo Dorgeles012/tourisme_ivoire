@@ -55,6 +55,8 @@ function api_route_definitions(): array {
         ['GET', '#^/api/passport/visits$#D', static fn() => PassportController::visits()],
         ['POST', '#^/api/passport/visits$#D', static fn() => PassportController::recordVisit()],
         ['GET', '#^/api/notifications$#D', static fn() => NotificationController::index()],
+        ['DELETE', '#^/api/notifications$#D', static fn() => NotificationController::destroyAll()],
+        ['DELETE', '#^/api/notifications/(\d+)$#D', static fn(array $m) => NotificationController::destroy((int)$m[1])],
         ['PUT', '#^/api/notifications/(\d+)/read$#D', static fn(array $m) => NotificationController::markRead((int)$m[1])],
         ['GET', '#^/api/settings$#D', static fn() => SettingsController::show()],
         ['PUT', '#^/api/settings$#D', static fn() => SettingsController::update()],

@@ -98,12 +98,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onEditProfile: () => _editProfile(user),
           onLogout: () async {
             try {
-              await AppAlert.runWithLoading(
-                context,
-                action: widget.api.logout,
-              );
+              await AppAlert.runWithLoading(context, action: widget.api.logout);
             } catch (error) {
               if (mounted) {
+                // ignore: use_build_context_synchronously
                 await AppAlert.error(context, readableError(error));
               }
             } finally {
@@ -611,9 +609,7 @@ class _GlowBlob extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color, color.withValues(alpha: 0)],
-        ),
+        gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
       ),
     );
   }
@@ -805,10 +801,7 @@ class _ModernFeatureCard extends StatelessWidget {
             ],
           ],
         ),
-        if (trailing != null) ...[
-          const SizedBox(height: 16),
-          trailing!,
-        ],
+        if (trailing != null) ...[const SizedBox(height: 16), trailing!],
       ],
     );
 
@@ -904,6 +897,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       });
       if (mounted) {
         await AppAlert.success(context, 'Profil mis à jour avec succès.');
+        // ignore: use_build_context_synchronously
         Navigator.of(context).pop();
       }
     } catch (error) {
@@ -956,9 +950,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(kRadiusLg),
-              border: Border.all(
-                color: ivorianOrange.withValues(alpha: .15),
-              ),
+              border: Border.all(color: ivorianOrange.withValues(alpha: .15)),
             ),
             child: Row(
               children: [
@@ -1106,9 +1098,7 @@ class _ProfileTextField extends StatelessWidget {
         fillColor: cs.surfaceContainerHighest.withValues(alpha: .4),
         border: border(),
         enabledBorder: border(),
-        focusedBorder: border(
-          color: ivorianOrange.withValues(alpha: .8),
-        ),
+        focusedBorder: border(color: ivorianOrange.withValues(alpha: .8)),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 16,

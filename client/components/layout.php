@@ -1,50 +1,16 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/sidebar.php';
+
 function client_layout(string $page, string $title, string $content, ?array $user = null): void {
     $flash = client_flash();
-    $activePage = match ($page) {
-        'profile_edit', 'profile_photo_setup' => 'profile',
-        'destination' => 'explore',
-        'video', 'video_studio' => 'videos',
-        'offline_library' => 'settings',
-        default => $page,
-    };
     $settings = is_array($GLOBALS['client_settings'] ?? null) ? $GLOBALS['client_settings'] : [];
     $theme = in_array($settings['theme'] ?? '', ['systeme', 'clair', 'sombre'], true) ? $settings['theme'] : 'systeme';
     $accessibility = is_array($settings['accessibilite_json'] ?? null) ? $settings['accessibilite_json'] : [];
     $bodyClasses = ['portal', 'theme-' . $theme];
     if (!empty($accessibility['contraste_eleve'])) $bodyClasses[] = 'accessibility-high-contrast';
     if (!empty($accessibility['texte_agrandi'])) $bodyClasses[] = 'accessibility-large-text';
-
-    $nav = [
-        'dashboard'     => 'Accueil',
-        'explore'       => 'Explorer',
-        'map'           => 'Carte',
-        'heritage'      => 'Patrimoine',
-        'transport'     => 'Transport',
-        'videos'        => 'Vidéos',
-        'actualites'    => 'Actualités',
-        'promotions'    => 'Promotions',
-        'hebergements'  => 'Hébergements',
-        'activites'     => 'Activités',
-        'profile'       => 'Mon profil',
-        'passport'      => 'Passeport',
-        'reservations'  => 'Réservations',
-        'favorites'     => 'Favoris',
-        'notifications' => 'Notifications',
-        'settings'      => 'Paramètres',
-    ];
-    $guestNav = [
-        'dashboard' => 'Accueil',
-        'explore' => 'Explorer',
-        'videos' => 'Vidéos',
-        'actualites' => 'Actualités',
-        'promotions' => 'Promotions',
-        'hebergements' => 'Hébergements',
-        'activites' => 'Activités',
-        'profile' => 'Mon profil',
-    ];
 
     $isAuthPage = in_array($page, ['login', 'register', 'forgot', 'reset'], true);
     ?>
@@ -60,6 +26,9 @@ function client_layout(string $page, string $title, string $content, ?array $use
     <?php $clientAssetBase = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/client/index.php'))), '/'); ?>
     <link rel="stylesheet" href="<?= client_h($clientAssetBase . '/assets.php?file=portal.css') ?>">
     <link rel="stylesheet" href="<?= client_h($clientAssetBase . '/assets.php?file=alerts.css') ?>">
+    <?php if (!$isAuthPage): ?>
+    <link rel="stylesheet" href="<?= client_h($clientAssetBase . '/assets.php?file=sidebar.css&v=' . (string) filemtime(CLIENT_ROOT . '/assets/sidebar.css')) ?>">
+    <?php endif; ?>
 
     <style>
         :root {
@@ -102,6 +71,8 @@ function client_layout(string $page, string $title, string $content, ?array $use
             justify-content: space-between;
             gap: 1rem;
             min-height: 68px;
+            font-family: var(--c-font);
+            line-height: normal;
             padding: 0.75rem clamp(1rem, 3vw, 2.5rem);
             background: var(--c-surface);
             border-bottom: 1px solid var(--c-border);
@@ -198,6 +169,29 @@ function client_layout(string $page, string $title, string $content, ?array $use
             stroke-width: 1.8;
         }
 
+        .topbar-notification {
+            position: relative;
+        }
+
+        .topbar-notification-count {
+            position: absolute;
+            top: -2px;
+            right: -3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            border: 2px solid var(--c-surface);
+            border-radius: 999px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 0.62rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
         .topbar-user-label {
             max-width: 180px;
             overflow: hidden;
@@ -224,139 +218,6 @@ function client_layout(string $page, string $title, string $content, ?array $use
 
         .topbar-button:hover {
             background: var(--c-primary-hover);
-        }
-
-        .sidebar {
-            position: fixed;
-            top: 68px;
-            bottom: 0;
-            left: 0;
-            z-index: 19;
-            width: 240px;
-            height: auto;
-            overflow-y: auto;
-            background: var(--c-surface);
-            border-right: 1px solid var(--c-border);
-            padding: 1.5rem 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            scrollbar-width: thin;
-            scrollbar-color: #d3b39c transparent;
-        }
-
-        .sidebar::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .sidebar::-webkit-scrollbar-thumb {
-            background: #d3b39c;
-            border-radius: 4px;
-        }
-
-        .sidebar::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .side-label {
-            font-size: 0.65rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            color: var(--c-muted);
-            text-transform: uppercase;
-            padding: 0 0.5rem;
-        }
-
-        .sidebar nav {
-            display: flex;
-            flex-direction: column;
-            gap: 0.2rem;
-        }
-
-        .nav-link {
-            display: flex;
-            align-items: center;
-            padding: 0.6rem 0.75rem;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--c-muted);
-            text-decoration: none;
-            border-radius: 10px;
-            transition: all 0.2s ease;
-        }
-
-        .nav-link:hover {
-            background: var(--c-primary-soft);
-            color: var(--c-primary-hover);
-        }
-
-        .nav-link.active {
-            background: linear-gradient(135deg, #fb923c, #ea580c);
-            color: #fff;
-            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
-        }
-
-        .nav-count {
-            margin-left: auto;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 20px;
-            height: 20px;
-            padding: 0 6px;
-            background: var(--c-primary);
-            color: #fff;
-            font-size: 0.65rem;
-            font-weight: 700;
-            border-radius: 999px;
-        }
-
-        .nav-link.active .nav-count {
-            background: rgba(255, 255, 255, 0.3);
-        }
-
-        .sidebar-note {
-            margin-top: auto;
-            padding: 0.85rem;
-            background: var(--c-primary-soft);
-            border-radius: 10px;
-            display: flex;
-            align-items: flex-start;
-            gap: 0.5rem;
-            font-size: 0.75rem;
-            color: var(--c-muted);
-            line-height: 1.4;
-        }
-
-        .sidebar-note span {
-            color: var(--c-primary);
-            font-size: 1rem;
-        }
-
-        .sidebar-note p { margin: 0; }
-
-        .logout-form {
-            margin-top: 0.5rem;
-        }
-
-        .btn-logout {
-            width: 100%;
-            padding: 0.6rem 0.75rem;
-            font-size: 0.78rem;
-            font-weight: 600;
-            font-family: inherit;
-            color: var(--c-muted);
-            background: transparent;
-            border: 1px solid var(--c-border);
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .btn-logout:hover {
-            color: var(--c-primary-hover);
-            border-color: var(--c-primary);
-            background: var(--c-primary-soft);
         }
 
         .main-content {
@@ -472,30 +333,12 @@ function client_layout(string $page, string $title, string $content, ?array $use
                 padding-top: 60px;
             }
 
-            .sidebar {
-                position: static;
-                grid-column: 1;
-                width: auto;
-                height: auto;
-                overflow: visible;
-                border-right: 0;
-                border-bottom: 1px solid var(--c-border);
-                padding: 0.65rem;
-            }
+
 
             .topbar {
                 min-height: 60px;
                 padding: 0.65rem 1rem;
             }
-
-            .sidebar nav {
-                flex-direction: row;
-                overflow-x: auto;
-            }
-
-            .nav-link { white-space: nowrap; }
-            .side-label,
-            .sidebar-note { display: none; }
 
             .main-content {
                 grid-column: 1;
@@ -563,9 +406,6 @@ function client_layout(string $page, string $title, string $content, ?array $use
                 color-scheme: dark;
             }
         }
-
-        body.portal.theme-dark .sidebar,
-        body.portal.theme-system .sidebar,
         body.portal.theme-dark .panel,
         body.portal.theme-system .panel,
         body.portal.theme-dark .feature-card,
@@ -686,11 +526,12 @@ function client_layout(string $page, string $title, string $content, ?array $use
             </a>
             <div class="topbar-actions">
                 <?php if ($user): ?>
-                    <a class="topbar-notification" href="?page=notifications" aria-label="Notifications">
+                    <a class="topbar-notification" href="?page=notifications" aria-label="Notifications" data-notification-bell>
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
                             <path d="M10 21h4"></path>
                         </svg>
+                        <span class="topbar-notification-count" data-notification-count<?= empty($GLOBALS['unread_count']) ? ' hidden' : '' ?>><?= (int)($GLOBALS['unread_count'] ?? 0) ?></span>
                     </a>
                     <a class="topbar-user" href="?page=profile">
                         <span class="topbar-avatar" aria-hidden="true"><?= client_h($topbarInitial) ?></span>
@@ -703,36 +544,7 @@ function client_layout(string $page, string $title, string $content, ?array $use
             </div>
         </header>
 
-        <aside class="sidebar" id="portal-nav">
-            <div class="side-label"><?= $user ? 'Espace voyageur' : 'Tourisme Ivoire' ?></div>
-
-            <nav>
-                <?php foreach ($user ? $nav : $guestNav as $key => $label): ?>
-                    <a class="nav-link <?= $activePage === $key ? 'active' : '' ?>" href="?page=<?= client_h($key) ?>">
-                        <?= client_h($label) ?>
-                        <?php if ($key === 'notifications' && !empty($GLOBALS['unread_count'])): ?>
-                            <span class="nav-count"><?= (int)$GLOBALS['unread_count'] ?></span>
-                        <?php endif; ?>
-                    </a>
-                <?php endforeach; ?>
-            </nav>
-
-            <div class="sidebar-note">
-                <span>✦</span>
-                <p>Explorez la Côte d’Ivoire à votre rythme.</p>
-            </div>
-
-            <?php if ($user): ?>
-                <form method="post" action="?page=dashboard" class="logout-form">
-                    <?= client_csrf_field() ?>
-                    <input type="hidden" name="action" value="logout">
-                    <button class="btn-logout" type="submit">Déconnexion</button>
-                </form>
-            <?php else: ?>
-                <a class="nav-link" href="?page=login">Connexion</a>
-                <a class="nav-link" href="?page=register">Créer un compte</a>
-            <?php endif; ?>
-        </aside>
+        <?php client_render_sidebar($user, $page); ?>
 
         <main class="main-content">
             <div class="page-heading">

@@ -54,7 +54,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $_SESSION['admin_user']['email'] = $email;
             settings_finish('success', 'profile_saved', 'profil');
         }
-
         if ($action === 'avatar_upload') {
             $upload = $_FILES['avatar'] ?? null;
             if (!is_array($upload) || (int)($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string)($upload['tmp_name'] ?? ''))) settings_finish('error', 'avatar_required', 'photo');
@@ -72,6 +71,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $target = $directory . DIRECTORY_SEPARATOR . $filename;
             if (!move_uploaded_file((string)$upload['tmp_name'], $target)) settings_finish('error', 'avatar_storage', 'photo');
             $newUrl = 'uploads/avatars/' . $filename;
+            $oldUrl = null;
             try {
                 $pdo->beginTransaction();
                 $read = $pdo->prepare('SELECT avatar_url FROM utilisateurs WHERE id=? AND deleted_at IS NULL FOR UPDATE');
@@ -88,8 +88,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             settings_remove_avatar(is_string($oldUrl) ? $oldUrl : null);
             settings_finish('success', 'avatar_saved', 'photo');
         }
-
         if ($action === 'avatar_reset') {
+            $oldUrl = null;
             $pdo->beginTransaction();
             $read = $pdo->prepare('SELECT avatar_url FROM utilisateurs WHERE id=? AND deleted_at IS NULL FOR UPDATE');
             $read->execute([$userId]);
@@ -103,7 +103,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             settings_remove_avatar(is_string($oldUrl) ? $oldUrl : null);
             settings_finish('success', 'avatar_reset', 'photo');
         }
-
         if ($action === 'password') {
             $current = (string)($_POST['mot_de_passe_actuel'] ?? '');
             $new = (string)($_POST['nouveau_mot_de_passe'] ?? '');
@@ -123,7 +122,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
             settings_finish('success', 'password_saved', 'securite');
         }
-
         if ($action === 'preferences') {
             $theme = (string)($_POST['theme'] ?? '');
             if (!in_array($theme, ['systeme', 'clair', 'sombre'], true)) settings_finish('error', 'theme_invalid', 'preferences');
@@ -138,7 +136,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 ->execute([$theme, json_encode($notifications, JSON_THROW_ON_ERROR), $userId]);
             settings_finish('success', 'preferences_saved', 'preferences');
         }
-
         if ($action === 'account_request') {
             $type = (string)($_POST['request_type'] ?? '');
             if (!in_array($type, ['desactivation', 'suppression'], true)) settings_finish('error', 'request_invalid', 'compte');
@@ -269,7 +266,9 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
       --text-dark: #1a1d29;
       --text-muted: #8892a6;
       --nav-blue: #2d7ff9;
+      --font-scale: 0.85;
     }
+    html { font-size: calc(1rem * var(--font-scale)); }
     [data-theme="sombre"] {
       --bg-body: #12141c;
       --border-color: #2a2e3f;
@@ -279,108 +278,146 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
     }
     * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
     body { background: var(--bg-body); min-height: 100vh; margin: 0; transition: background 0.3s; }
-
     .sidebar {
       position: fixed !important;
-      top: 0 !important; left: 0 !important; bottom: 0 !important;
-      height: 100vh !important; overflow-y: auto; z-index: 1000;
+      top: 0 !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      height: 100vh !important;
+      overflow-y: auto;
+      z-index: 1000;
     }
     .topbar {
-      position: fixed; top: 0; left: var(--sidebar-width); right: 0;
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
       height: var(--topbar-height);
-      background: #fff; border-bottom: 1px solid var(--border-color);
+      background: #fff;
+      border-bottom: 1px solid var(--border-color);
       padding: 0 1.75rem;
-      display: flex; justify-content: space-between; align-items: center;
-      z-index: 900; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 900;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
     [data-theme="sombre"] .topbar { background: #1a1d29; }
     .topbar strong { font-weight: 700; letter-spacing: 0.5px; color: var(--text-dark); font-size: 0.95rem; }
     .topbar a {
-      color: #4a5568; text-decoration: none; font-size: 0.875rem; font-weight: 500;
-      padding: 0.45rem 1rem; border-radius: 8px; border: 1px solid var(--border-color);
-      background: #fff; transition: all 0.2s;
+      color: #4a5568;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      transition: all 0.2s;
     }
     .topbar a:hover { background: #f8f9fb; border-color: #d0d5dd; color: var(--text-dark); }
-
     .content {
       margin-left: var(--sidebar-width);
       padding: calc(var(--topbar-height) + 2rem) 2.5rem 2rem;
       min-height: 100vh;
     }
     .settings-shell { max-width: 900px; margin: 0 auto; }
-
     .settings-heading {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      margin-bottom: 2rem; gap: 1rem; flex-wrap: wrap;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
     .eyebrow {
-      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.5px;
-      color: var(--primary); font-weight: 600; margin-bottom: 0.25rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
     }
     .settings-heading h1 { font-size: 1.75rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.25rem; }
     .muted { color: var(--text-muted); font-size: 0.9rem; margin: 0; }
     .settings-role {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; padding: 0.4rem 1rem; border-radius: 50px;
-      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px;
+      color: #fff;
+      padding: 0.4rem 1rem;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
       box-shadow: 0 4px 12px rgba(230,126,34,0.3);
     }
-
-    /* ===== Navigation avec barre bleue active ===== */
     .settings-nav {
-      display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 1.75rem;
-      background: #fff; padding: 0.5rem; border-radius: 12px;
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+      background: #fff;
+      padding: 0.5rem;
+      border-radius: 12px;
       border: 1px solid var(--border-color);
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-      position: sticky; top: var(--topbar-height); z-index: 50;
+      position: sticky;
+      top: var(--topbar-height);
+      z-index: 50;
     }
     [data-theme="sombre"] .settings-nav { background: #1a1d29; }
     .settings-nav a {
       position: relative;
-      padding: 0.5rem 1rem 0.65rem; border-radius: 8px; text-decoration: none;
-      color: #4a5568; font-size: 0.85rem; font-weight: 500;
+      padding: 0.5rem 1rem 0.65rem;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #4a5568;
+      font-size: 0.85rem;
+      font-weight: 500;
       transition: all 0.2s;
     }
     .settings-nav a::after {
-      content: ''; position: absolute; left: 50%; bottom: 0;
-      width: 0; height: 3px; border-radius: 3px 3px 0 0;
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
       background: var(--nav-blue);
       transform: translateX(-50%);
       transition: width 0.25s ease;
     }
     .settings-nav a:hover { background: #f8f9fb; color: var(--text-dark); }
     [data-theme="sombre"] .settings-nav a:hover { background: #2a2e3f; color: #fff; }
-    .settings-nav a.is-active {
-      color: var(--nav-blue);
-      font-weight: 600;
-    }
-    .settings-nav a.is-active::after {
-      width: 70%;
-    }
-
+    .settings-nav a.is-active { color: var(--nav-blue); font-weight: 600; }
+    .settings-nav a.is-active::after { width: 70%; }
     .settings-card {
-      background: #fff; border-radius: 14px; padding: 1.75rem 2rem;
+      background: #fff;
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
       border: 1px solid var(--border-color);
       box-shadow: 0 4px 16px rgba(0,0,0,0.04);
-      margin-bottom: 1.25rem; scroll-margin-top: calc(var(--topbar-height) + 60px);
+      margin-bottom: 1.25rem;
+      scroll-margin-top: calc(var(--topbar-height) + 60px);
     }
     [data-theme="sombre"] .settings-card { background: #1a1d29; }
     .settings-card-heading {
       margin-bottom: 1.5rem;
-      padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
     }
     .settings-card-heading h2 { font-size: 1.1rem; font-weight: 700; color: var(--text-dark); margin: 0 0 0.2rem; }
     .settings-card-heading p { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
-
-    .settings-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem;
-    }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
     .settings-grid > label { display: block; }
     .settings-grid label,
     .settings-form > label,
     .settings-select-label {
-      font-size: 0.82rem; font-weight: 600; color: var(--text-dark);
-      display: block; margin-bottom: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      display: block;
+      margin-bottom: 0.35rem;
     }
     .settings-form input[type="text"],
     .settings-form input[type="email"],
@@ -388,102 +425,145 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
     .settings-form input[type="password"],
     .settings-form input:not([type]),
     .settings-form select {
-      width: 100%; border: 1px solid var(--border-color); border-radius: 10px;
-      padding: 0.65rem 0.95rem; font-size: 0.9rem; color: var(--text-dark);
-      background: #fafbfc; transition: all 0.2s; font-family: inherit;
+      width: 100%;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.65rem 0.95rem;
+      font-size: 0.9rem;
+      color: var(--text-dark);
+      background: #fafbfc;
+      transition: all 0.2s;
+      font-family: inherit;
     }
     [data-theme="sombre"] .settings-form input,
     [data-theme="sombre"] .settings-form select { background: #12141c; color: #e8eaf0; }
-    .settings-form input:focus, .settings-form select:focus {
-      outline: none; border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(230,126,34,0.15); background: #fff;
+    .settings-form input:focus,
+    .settings-form select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(230,126,34,0.15);
+      background: #fff;
     }
     [data-theme="sombre"] .settings-form input:focus,
     [data-theme="sombre"] .settings-form select:focus { background: #1a1d29; }
     .settings-form input[readonly] { background: #f0f2f5; color: var(--text-muted); cursor: not-allowed; }
-
     .settings-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
     .settings-button {
-      border-radius: 10px; padding: 0.7rem 1.5rem; font-size: 0.9rem; font-weight: 600;
-      border: 1px solid var(--border-color); background: #fff; color: #4a5568;
-      transition: all 0.2s; cursor: pointer; font-family: inherit;
+      border-radius: 10px;
+      padding: 0.7rem 1.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      color: #4a5568;
+      transition: all 0.2s;
+      cursor: pointer;
+      font-family: inherit;
     }
     .settings-button:hover { background: #f8f9fb; border-color: #d0d5dd; color: var(--text-dark); }
     .settings-button.primary {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; border: none; box-shadow: 0 4px 12px rgba(230,126,34,0.3);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 12px rgba(230,126,34,0.3);
     }
     .settings-button.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(230,126,34,0.4); }
     .settings-button.secondary { background: #fff; color: var(--text-dark); }
     .settings-button.danger { background: #fff; color: #c0392b; border-color: #f5b7b1; }
     .settings-button.danger:hover { background: #fdecea; border-color: #e74c3c; }
     .settings-button:disabled { opacity: 0.5; cursor: not-allowed; }
-
     .settings-help { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem; }
-
-    .avatar-editor {
-      display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;
-    }
+    .avatar-editor { display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap; }
     .avatar-frame {
-      width: 110px; height: 110px; border-radius: 50%;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
       background: linear-gradient(135deg, #fff5e6, #fdecea);
-      border: 3px solid #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2rem; font-weight: 700; color: var(--primary);
-      overflow: hidden; flex-shrink: 0;
+      border: 3px solid #fff;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      overflow: hidden;
+      flex-shrink: 0;
     }
     .avatar-frame img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-controls { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 1rem; }
     .avatar-form input[type="file"] {
-      width: 100%; padding: 0.55rem 0.75rem; font-size: 0.85rem;
-      background: #fafbfc; border: 1px dashed var(--border-color);
-      border-radius: 10px; cursor: pointer;
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      background: #fafbfc;
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      cursor: pointer;
     }
     .avatar-form input[type="file"]:hover { border-color: var(--primary); background: #fffaf5; }
-
-    .password-field span {
-      position: relative; display: block;
-    }
+    .password-field span { position: relative; display: block; }
     .password-field span input { padding-right: 2.75rem; }
     .password-field button {
-      position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
-      background: transparent; border: none; color: var(--text-muted); cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      padding: 0.35rem; border-radius: 6px;
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem;
+      border-radius: 6px;
     }
     .password-field button svg { width: 20px; height: 20px; display: block; }
     .password-field button svg[hidden] { display: none !important; }
     .password-field button:hover { background: #f0f2f5; color: var(--primary); }
-
-    .password-strength {
-      margin-top: 1rem; display: flex; align-items: center; gap: 0.75rem;
-    }
+    .password-strength { margin-top: 1rem; display: flex; align-items: center; gap: 0.75rem; }
     .password-strength > span {
-      flex: 1; height: 6px; background: #f0f2f5; border-radius: 50px;
-      position: relative; overflow: hidden;
+      flex: 1;
+      height: 6px;
+      background: #f0f2f5;
+      border-radius: 50px;
+      position: relative;
+      overflow: hidden;
     }
     .password-strength > span::after {
-      content: ''; position: absolute; inset: 0; width: 0%;
-      background: #e74c3c; transition: width 0.3s, background 0.3s;
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: #e74c3c;
+      transition: width 0.3s, background 0.3s;
     }
     .password-strength[data-level="1"] > span::after { width: 25%; background: #e74c3c; }
     .password-strength[data-level="2"] > span::after { width: 50%; background: #f39c12; }
     .password-strength[data-level="3"] > span::after { width: 75%; background: #3498db; }
     .password-strength[data-level="4"] > span::after { width: 100%; background: #27ae60; }
     .password-strength small { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
-
     .settings-select-label { margin-bottom: 1rem; }
-
     .notification-title {
-      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;
-      color: var(--text-muted); font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      font-weight: 700;
       margin: 1.5rem 0 0.75rem;
     }
     .settings-switch {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 1rem; padding: 0.85rem 1rem;
-      background: #fafbfc; border: 1px solid var(--border-color);
-      border-radius: 10px; cursor: pointer; transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      background: #fafbfc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
       margin-bottom: 0.6rem;
     }
     [data-theme="sombre"] .settings-switch { background: #12141c; }
@@ -492,62 +572,99 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
     .settings-switch b { font-size: 0.875rem; font-weight: 600; color: var(--text-dark); }
     .settings-switch small { font-size: 0.78rem; color: var(--text-muted); }
     .settings-switch input[type="checkbox"] {
-      width: 44px; height: 24px; appearance: none; background: #d0d5dd;
-      border-radius: 50px; position: relative; cursor: pointer;
-      transition: background 0.2s; flex-shrink: 0;
+      width: 44px;
+      height: 24px;
+      appearance: none;
+      background: #d0d5dd;
+      border-radius: 50px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
     }
     .settings-switch input[type="checkbox"]::after {
-      content: ''; position: absolute; top: 3px; left: 3px;
-      width: 18px; height: 18px; background: #fff; border-radius: 50%;
-      transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     }
     .settings-switch input[type="checkbox"]:checked { background: var(--primary); }
     .settings-switch input[type="checkbox"]:checked::after { transform: translateX(20px); }
-
     .notification-options { padding-left: 1rem; border-left: 2px solid #f0f2f5; margin-left: 0.5rem; }
     .settings-switch.compact { padding: 0.7rem 0.9rem; }
-
     .account-summary {
-      display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 1.5rem;
-      padding: 1rem 1.25rem; background: #fafbfc; border-radius: 10px;
-      border: 1px solid var(--border-color); margin-bottom: 1.25rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.6rem 1.5rem;
+      padding: 1rem 1.25rem;
+      background: #fafbfc;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 1.25rem;
       font-size: 0.875rem;
     }
     [data-theme="sombre"] .account-summary { background: #12141c; }
     .account-summary span { color: var(--text-muted); font-weight: 500; }
     .account-summary b { color: var(--text-dark); font-weight: 600; }
     .status-pill {
-      display: inline-block; padding: 0.2rem 0.7rem; border-radius: 50px;
-      background: #e8f8f0; color: #1e8449; font-size: 0.75rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.5px; width: fit-content;
+      display: inline-block;
+      padding: 0.2rem 0.7rem;
+      border-radius: 50px;
+      background: #e8f8f0;
+      color: #1e8449;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      width: fit-content;
     }
-
     .request-history { margin-bottom: 1.25rem; }
     .request-history h3 {
-      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;
-      color: var(--text-muted); font-weight: 700; margin-bottom: 0.75rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
     }
     .request-row {
-      display: grid; grid-template-columns: 1fr auto auto; gap: 1rem;
-      padding: 0.65rem 0.9rem; background: #fafbfc;
-      border-radius: 8px; font-size: 0.82rem; margin-bottom: 0.4rem;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 1rem;
+      padding: 0.65rem 0.9rem;
+      background: #fafbfc;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 0.4rem;
       align-items: center;
     }
     [data-theme="sombre"] .request-row { background: #12141c; }
     .request-row time { color: var(--text-muted); font-size: 0.78rem; }
-
     .protected-note {
-      background: #fff8e5; color: #b9770e; border-left: 4px solid #f39c12;
-      padding: 0.85rem 1.1rem; border-radius: 8px; font-size: 0.85rem;
-      font-weight: 500; margin: 0;
+      background: #fff8e5;
+      color: #b9770e;
+      border-left: 4px solid #f39c12;
+      padding: 0.85rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin: 0;
     }
     .account-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-
     .settings-footer {
-      text-align: center; font-size: 0.8rem; color: var(--text-muted);
-      margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
     }
-
     @media (max-width: 992px) {
       .sidebar { position: static !important; height: auto !important; width: 100% !important; }
       .topbar { position: static; left: 0; height: auto; padding: 0.85rem 1rem; }
@@ -564,7 +681,6 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
   <strong>TOURISME IVOIRE · ADMIN</strong>
   <a href="index.php"><?= $locale === 'en' ? '← Back to dashboard' : '← Retour au tableau de bord' ?></a>
 </header>
-
 <main class="content settings-content">
   <div class="settings-shell">
     <header class="settings-heading">
@@ -575,14 +691,12 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
       </div>
       <span class="settings-role"><?= admin_escape((string)$user['role']) ?></span>
     </header>
-
     <nav class="settings-nav" aria-label="<?= $locale === 'en' ? 'Settings sections' : 'Sections des paramètres' ?>">
       <a href="#profil" data-section="profil"><?= $locale === 'en' ? 'Profile' : 'Profil' ?></a>
       <a href="#photo" data-section="photo"><?= $locale === 'en' ? 'Photo' : 'Photo' ?></a>
       <a href="#securite" data-section="securite"><?= $locale === 'en' ? 'Security' : 'Sécurité' ?></a>
       <a href="#compte" data-section="compte"><?= $locale === 'en' ? 'Account' : 'Compte' ?></a>
     </nav>
-
     <section class="settings-card" id="profil">
       <div class="settings-card-heading">
         <h2><?= $locale === 'en' ? 'Personal information' : 'Informations personnelles' ?></h2>
@@ -611,7 +725,6 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
         </div>
       </form>
     </section>
-
     <section class="settings-card" id="photo">
       <div class="settings-card-heading">
         <h2><?= $locale === 'en' ? 'Profile photo' : 'Photo de profil' ?></h2>
@@ -644,7 +757,6 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
         </div>
       </div>
     </section>
-
     <section class="settings-card" id="securite">
       <div class="settings-card-heading">
         <h2><?= $locale === 'en' ? 'Security and password' : 'Sécurité et mot de passe' ?></h2>
@@ -693,7 +805,6 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
         </div>
       </form>
     </section>
-
     <section class="settings-card account-card" id="compte">
       <div class="settings-card-heading">
         <h2><?= $locale === 'en' ? 'Privacy and account' : 'Confidentialité et compte' ?></h2>
@@ -741,15 +852,12 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
     <p class="settings-footer"><?= $locale === 'en' ? 'Roles and permissions cannot be changed from this page.' : 'Les rôles et autorisations ne peuvent pas être modifiés depuis cette page.' ?></p>
   </div>
 </main>
-
 <?php if ($flashPayload !== null): ?>
   <script id="settings-flash" type="application/json"><?= json_encode($flashPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
 <?php endif; ?>
-
 <script>
 (function () {
   'use strict';
-
   const body = document.body;
   const english = body.dataset.locale === 'en';
   const text = english ? {
@@ -793,19 +901,15 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
     deleteBody: 'La demande sera examinée. Le compte et ses données ne seront pas supprimés immédiatement.',
     passwordStrength: ['Robustesse du mot de passe', 'Faible', 'Moyenne', 'Bonne', 'Forte'],
   };
-
-  /* ===== Navigation : barre bleue sous l'onglet actif ===== */
   const navLinks = [...document.querySelectorAll('.settings-nav a[data-section]')];
   const sections = navLinks
     .map((link) => document.getElementById(link.dataset.section))
     .filter(Boolean);
-
   const setActiveNav = (id) => {
     navLinks.forEach((link) => {
       link.classList.toggle('is-active', link.dataset.section === id);
     });
   };
-
   if (sections.length && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       const visible = entries
@@ -818,33 +922,26 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
     });
     sections.forEach((section) => observer.observe(section));
   }
-
   navLinks.forEach((link) => {
     link.addEventListener('click', () => {
       setActiveNav(link.dataset.section);
     });
   });
-
   if (sections.length) {
-    setActiveNav(
-      (location.hash || '').replace('#', '') || 'profil'
-    );
+    setActiveNav((location.hash || '').replace('#', '') || 'profil');
   }
-
   const showError = (message) => Swal.fire({
     icon: 'error',
     title: text.error,
     text: message,
     confirmButtonColor: '#ed7600',
   });
-
   const showLoading = () => Swal.fire({
     title: text.saving,
     allowOutsideClick: false,
     allowEscapeKey: false,
     didOpen: () => Swal.showLoading(),
   });
-
   const flash = document.getElementById('settings-flash');
   if (flash && window.Swal) {
     try {
@@ -859,7 +956,6 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
       showError(text.error);
     }
   }
-
   const fileInput = document.getElementById('avatar-file');
   if (fileInput) {
     fileInput.addEventListener('change', () => {
@@ -887,13 +983,11 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
       }
     });
   }
-
   document.querySelectorAll('[data-password-toggle]').forEach((button) => {
     const input = button.closest('label')?.querySelector('input') || button.parentElement?.querySelector('input');
     if (!input) return;
     const eyeOpen = button.querySelector('[data-eye-open]');
     const eyeClosed = button.querySelector('[data-eye-closed]');
-
     const syncPasswordToggle = () => {
       const isVisible = input.type === 'text';
       if (eyeOpen) eyeOpen.hidden = isVisible;
@@ -904,10 +998,8 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
       );
       button.setAttribute('aria-pressed', isVisible ? 'true' : 'false');
     };
-
     if (input.type !== 'password') input.type = 'password';
     syncPasswordToggle();
-
     button.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -916,7 +1008,6 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
       input.focus({ preventScroll: true });
     });
   });
-
   const newPassword = document.getElementById('new-password');
   const strengthWrap = document.querySelector('.password-strength');
   const strengthText = document.querySelector('[data-strength-text]');
@@ -937,7 +1028,6 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
     newPassword.addEventListener('input', updateStrength);
     updateStrength();
   }
-
   const notificationMaster = document.querySelector('[name="notifications_enabled"]');
   const notificationOptions = [...document.querySelectorAll('.notification-options input[type="checkbox"]')];
   const syncNotifications = () => {
@@ -948,18 +1038,15 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
     notificationMaster.addEventListener('change', syncNotifications);
     syncNotifications();
   }
-
   const themeSelect = document.querySelector('[name="theme"]');
   if (themeSelect) {
     themeSelect.addEventListener('change', () => { body.dataset.theme = themeSelect.value; });
   }
-
   const confirmCopy = {
     'avatar-reset': [text.resetTitle, text.resetBody],
     deactivation: [text.deactivateTitle, text.deactivateBody],
     deletion: [text.deleteTitle, text.deleteBody],
   };
-
   document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -980,14 +1067,11 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
       }
     });
   });
-
   document.querySelectorAll('form[data-validate]').forEach((form) => {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-
       const requiredFields = [...form.querySelectorAll('input[required],select[required]')];
       if (requiredFields.some((field) => !field.value.trim())) return showError(text.required);
-
       if (form.dataset.validate === 'profile') {
         const emailField = form.elements.email;
         const nomField = form.elements.nom;
@@ -1001,13 +1085,11 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
         const tel = telField ? telField.value.trim() : '';
         if (nom.length > 100 || prenom.length > 100 || tel.length > 30) return showError(text.profile);
       }
-
       if (form.dataset.validate === 'avatar') {
         const file = fileInput && fileInput.files && fileInput.files[0];
         if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return showError(text.image);
         if (file.size > 5 * 1024 * 1024) return showError(text.imageSize);
       }
-
       if (form.dataset.validate === 'password') {
         const newField = form.elements.nouveau_mot_de_passe;
         const confirmField = form.elements.confirmation_mot_de_passe;
@@ -1017,12 +1099,10 @@ $initials = function_exists('mb_substr') ? mb_strtoupper(mb_substr($fullName, 0,
         if (value.length < 10 || groups < 3) return showError(text.password);
         if (value !== confirmField.value) return showError(text.mismatch);
       }
-
       showLoading();
       HTMLFormElement.prototype.submit.call(form);
     });
   });
-
   window.addEventListener('beforeunload', () => {
     const preview = document.getElementById('avatar-preview');
     if (preview && preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);

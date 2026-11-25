@@ -40,7 +40,7 @@ if ($page === 'notification_updates' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') ==
 }
 
 $publicPages = ['login', 'register', 'forgot', 'reset'];
-$guestPages = ['dashboard', 'explore', 'destination', 'heritage', 'map', 'transport', 'videos', 'video', 'profile', 'actualites', 'promotions', 'hebergements', 'activites'];
+$guestPages = ['dashboard', 'explore', 'destination', 'heritage', 'map', 'transport', 'videos', 'video', 'profile', 'decouvrir', 'actualites', 'promotions', 'hebergements', 'activites'];
 $pageFiles = [
     'dashboard' => ['Tourisme Ivoire', 'dashboard.php'], 'profile' => ['Mon profil', 'profile.php'],
     'profile_edit' => ['Modifier mon profil', 'profile_edit.php'],
@@ -53,6 +53,7 @@ $pageFiles = [
     'heritage' => ['Patrimoine & culture', 'heritage.php'], 'map' => ['Carte touristique', 'map.php'],
     'transport' => ['Transports', 'transport.php'], 'passport' => ['Passeport numérique', 'passport.php'],
     'videos' => ['Communauté vidéo', 'videos.php'],
+    'decouvrir' => ['À découvrir', 'discover.php'],
     'actualites' => ['Actualités', 'tourism_content.php'],
     'promotions' => ['Promotions', 'tourism_content.php'],
     'hebergements' => ['Hébergements', 'tourism_content.php'],
@@ -141,8 +142,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT); if (!$id || $id < 1) throw new ClientApiException(422, 'Notification invalide.');
             $api->request('PUT', 'api/notifications/' . $id . '/read', []); client_flash('Notification marquée comme lue.'); client_redirect('notifications');
         }
+        if ($action === 'notification_delete') {
+            $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT); if (!$id || $id < 1) throw new ClientApiException(422, 'Notification invalide.');
+            $api->request('DELETE', 'api/notifications/' . $id); client_flash('Notification supprimée.'); client_redirect('notifications');
+        }
+        if ($action === 'notification_delete_all') {
+            $api->request('DELETE', 'api/notifications'); client_flash('Toutes les notifications ont été supprimées.'); client_redirect('notifications');
+        }
         if ($action === 'notification_read_all') {
-            $payload = ClientApi::data($api->request('GET', 'api/notifications?page=1'));
+            $payload = ClientApi::data($api->request('GET', 'api/notifications?page=1&per_page=50'));
             $rows = is_array($payload['items'] ?? null) ? $payload['items'] : [];
             foreach ($rows as $notification) {
                 if (!empty($notification['lu_at'])) continue;
@@ -273,6 +281,10 @@ if (in_array($page, $guestPages, true)) {
             $settings = ClientApi::data($api->request('GET', 'api/settings'));
             if (!is_array($settings)) throw new ClientApiException(502, 'Les préférences du compte sont indisponibles.');
             $GLOBALS['client_settings'] = $settings;
+            $notificationSummary = ClientApi::data($api->request('GET', 'api/notifications?page=1&per_page=1'));
+            $unreadCount = is_array($notificationSummary) ? filter_var($notificationSummary['unread_count'] ?? null, FILTER_VALIDATE_INT) : false;
+            if ($unreadCount === false || $unreadCount < 0) throw new ClientApiException(502, 'Le compteur de notifications est indisponible.');
+            $GLOBALS['unread_count'] = $unreadCount;
         }
         ob_start(); require CLIENT_ROOT . '/pages/' . $pageFiles[$page][1]; $content = ob_get_clean();
         client_layout($page, $pageFiles[$page][0], $content, $user);
@@ -294,10 +306,10 @@ try {
     $settings = ClientApi::data($api->request('GET', 'api/settings'));
     if (!is_array($settings)) throw new ClientApiException(502, 'Les préférences du compte sont indisponibles.');
     $GLOBALS['client_settings'] = $settings;
-    if ($page === 'notifications') {
-        $unread = ClientApi::data($api->request('GET', 'api/notifications?page=1'));
-        $GLOBALS['unread_count'] = count(array_filter(is_array($unread['items'] ?? null) ? $unread['items'] : [], static fn($n) => empty($n['lu_at'])));
-    }
+    $notificationSummary = ClientApi::data($api->request('GET', 'api/notifications?page=1&per_page=1'));
+    $unreadCount = is_array($notificationSummary) ? filter_var($notificationSummary['unread_count'] ?? null, FILTER_VALIDATE_INT) : false;
+    if ($unreadCount === false || $unreadCount < 0) throw new ClientApiException(502, 'Le compteur de notifications est indisponible.');
+    $GLOBALS['unread_count'] = $unreadCount;
     ob_start(); require CLIENT_ROOT . '/pages/' . $pageFiles[$page][1]; $content = ob_get_clean();
     client_layout($page, $pageFiles[$page][0], $content, $user);
 } catch (ClientApiException $e) {

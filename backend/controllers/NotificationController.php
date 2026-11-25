@@ -10,7 +10,9 @@ final class NotificationController {
         $stmt->bindValue(2,$perPage,PDO::PARAM_INT);
         $stmt->bindValue(3,($page-1)*$perPage,PDO::PARAM_INT);
         $stmt->execute();
-        json_response(['data' => ['items' => $stmt->fetchAll(),'page' => $page,'per_page' => $perPage]]);
+        $unread = db()->prepare('SELECT COUNT(*) FROM notifications WHERE utilisateur_id=? AND lu_at IS NULL');
+        $unread->execute([$userId]);
+        json_response(['data' => ['items' => $stmt->fetchAll(),'page' => $page,'per_page' => $perPage,'unread_count' => (int)$unread->fetchColumn()]]);
     }
 
     public static function markRead(int $id): never {
@@ -22,5 +24,18 @@ final class NotificationController {
             if (!$check->fetchColumn()) api_error('not_found','Notification introuvable.',404);
         }
         json_response(['data' => ['id' => $id,'lu' => true]]);
+    }
+
+    public static function destroy(int $id): never {
+        $stmt = db()->prepare('DELETE FROM notifications WHERE id=? AND utilisateur_id=?');
+        $stmt->execute([$id,AuthMiddleware::userId()]);
+        if ($stmt->rowCount() === 0) api_error('not_found','Notification introuvable.',404);
+        json_response(['data' => ['id' => $id,'deleted' => true]]);
+    }
+
+    public static function destroyAll(): never {
+        $stmt = db()->prepare('DELETE FROM notifications WHERE utilisateur_id=?');
+        $stmt->execute([AuthMiddleware::userId()]);
+        json_response(['data' => ['deleted_count' => $stmt->rowCount()]]);
     }
 }

@@ -57,21 +57,19 @@ $isBadgeEarned = static function (array $badge): bool {
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Lien retour ===== */
   .passport-back {
     display: inline-flex;
     align-items: center;
@@ -84,8 +82,6 @@ $isBadgeEarned = static function (array $badge): bool {
     transition: color 0.15s ease;
   }
   .passport-back:hover { text-decoration: underline; }
-
-  /* ===== Hero gradient ===== */
   .passport-hero {
     position: relative;
     isolation: isolate;
@@ -144,8 +140,6 @@ $isBadgeEarned = static function (array $badge): bool {
     color: rgba(255, 255, 255, 0.8);
     font-size: 0.65rem;
   }
-
-  /* ===== Sections ===== */
   .passport-section { margin: 0 0 1rem; }
   .passport-section-header {
     display: flex;
@@ -175,8 +169,6 @@ $isBadgeEarned = static function (array $badge): bool {
     font-size: 0.62rem;
     font-weight: 700;
   }
-
-  /* ===== Badges ===== */
   .passport-badges {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
@@ -212,8 +204,6 @@ $isBadgeEarned = static function (array $badge): bool {
     color: var(--c-muted, #806d63);
     font-size: 0.62rem;
   }
-
-  /* ===== Visites ===== */
   .passport-visits { display: grid; gap: 0.45rem; }
   .passport-visit {
     display: flex;
@@ -265,8 +255,6 @@ $isBadgeEarned = static function (array $badge): bool {
     font-size: 0.62rem;
   }
   .passport-visit-date { flex: 0 0 auto; }
-
-  /* ===== États vides / erreur ===== */
   .passport-empty,
   .passport-error {
     padding: 1rem;
@@ -306,8 +294,6 @@ $isBadgeEarned = static function (array $badge): bool {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px -2px rgba(234, 88, 12, 0.4);
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 520px) {
     .passport-hero { padding: 1rem 0.9rem 0.9rem; }
     .passport-visit { flex-wrap: wrap; }
@@ -317,7 +303,6 @@ $isBadgeEarned = static function (array $badge): bool {
     *, .passport-visit, .passport-badge, .passport-retry { transition: none !important; }
   }
 </style>
-
 
 <?php if ($loadError !== null): ?>
   <section class="passport-error" role="alert">

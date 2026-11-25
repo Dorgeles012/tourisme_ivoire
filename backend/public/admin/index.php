@@ -44,8 +44,6 @@ $counts = array_filter($counts,static fn(string $label): bool => admin_can_modul
 $message = admin_flash();
 $messageType = admin_flash_type();
 $csrf = admin_csrf();
-
- 
 function status_badge(string $status): string {
     $map = [
         'actif' => 'success', 'publie' => 'success', 'confirmee' => 'success', 'terminee' => 'success', 'lue' => 'secondary',
@@ -70,21 +68,13 @@ function status_badge(string $status): string {
       --primary-dark: #d35400;
       --bg-body: #f4f6f9;
       --border-color: #e9ecef;
-      --sidebar-width: 260px;    
-      --topbar-height: 64px;     
+      --sidebar-width: 260px;
+      --topbar-height: 64px;
+      --font-scale: 0.85;
     }
     * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    html { font-size: calc(1rem * var(--font-scale)); }
     body { background: var(--bg-body); min-height: 100vh; margin: 0; }
-
-     
-
-
-
-
-
-
-     
-
     .sidebar {
       position: fixed !important;
       top: 0 !important;
@@ -94,8 +84,6 @@ function status_badge(string $status): string {
       overflow-y: auto;
       z-index: 1000;
     }
-
-     
     .topbar {
       position: fixed;
       top: 0;
@@ -119,8 +107,6 @@ function status_badge(string $status): string {
       color: #fff; display: flex; align-items: center; justify-content: center;
       font-weight: 600; font-size: 0.85rem;
     }
-
-     
     .content {
       margin-left: var(--sidebar-width);
       padding: calc(var(--topbar-height) + 2rem) 2.5rem 2rem;
@@ -137,8 +123,6 @@ function status_badge(string $status): string {
       color: var(--primary); font-weight: 600; margin-bottom: 0.25rem;
     }
     .muted { color: #8892a6; font-size: 0.9rem; }
-
-     
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin: 1.5rem 0; }
     .stat {
       background: #fff; border-radius: 14px; padding: 1.25rem 1.5rem;
@@ -150,8 +134,6 @@ function status_badge(string $status): string {
     .stat:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
     .stat span { font-size: 0.8rem; color: #8892a6; font-weight: 500; }
     .stat b { font-size: 1.75rem; font-weight: 700; color: #1a1d29; }
-
-     
     .panel {
       background: #fff; border-radius: 14px; padding: 1.5rem 1.75rem;
       border: 1px solid var(--border-color);
@@ -159,8 +141,6 @@ function status_badge(string $status): string {
       margin-bottom: 1.25rem;
     }
     .panel h2 { font-size: 1.05rem; font-weight: 600; color: #1a1d29; margin-bottom: 1rem; }
-
-     
     .button {
       display: inline-block; text-decoration: none; border-radius: 8px;
       padding: 0.55rem 1.1rem; font-size: 0.85rem; font-weight: 500;
@@ -171,8 +151,6 @@ function status_badge(string $status): string {
     .button.primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; border: none; box-shadow: 0 4px 12px rgba(230,126,34,0.25); }
     .button.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(230,126,34,0.35); }
     .button.small { padding: 0.35rem 0.75rem; font-size: 0.78rem; }
-
-     
     .table-wrap { background: #fff; border-radius: 14px; border: 1px solid var(--border-color); overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.03); margin-top: 1rem; }
     table { width: 100%; border-collapse: collapse; }
     thead { background: #f8f9fb; }
@@ -182,18 +160,9 @@ function status_badge(string $status): string {
     tbody tr:last-child td { border-bottom: none; }
     td a { color: var(--primary); text-decoration: none; font-weight: 500; font-size: 0.8rem; margin-left: 0.5rem; }
     td a:hover { text-decoration: underline; }
-
-     
     .inline-form { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0.15rem 0; }
     .inline-form select { border: 1px solid var(--border-color); border-radius: 6px; padding: 0.3rem 0.5rem; font-size: 0.78rem; background: #fff; color: #4a5568; }
-
-     
     .notice { background: #e8f8f0; color: #1e8449; border-left: 4px solid #27ae60; padding: 0.9rem 1.25rem; border-radius: 8px; font-size: 0.875rem; margin-bottom: 1.25rem; font-weight: 500; }
-
-     
-
-
-
     @media (max-width: 992px) {
       .sidebar {
         position: static !important;
@@ -215,7 +184,6 @@ function status_badge(string $status): string {
 </head>
 <body class="admin-page">
 <?php require __DIR__ . '/_sidebar.php'; ?>
-
 <header class="topbar">
   <strong>TOURISME IVOIRE · ADMIN</strong>
   <div class="user-info">
@@ -223,15 +191,12 @@ function status_badge(string $status): string {
     <span><?= admin_escape($user['nom']) ?></span>
   </div>
 </header>
-
 <main class="content">
   <?php if ($message): ?><div class="notice <?= admin_escape($messageType) ?>"><?= admin_escape($message) ?></div><?php endif; ?>
-  
   <?php if ($config === null): ?>
     <p class="eyebrow">ESPACE DE GESTION</p>
     <h1>Tableau de bord</h1>
     <p class="muted">Les contenus de démonstration restent non publiés tant qu’ils ne sont pas vérifiés par un éditeur.</p>
-    
     <section class="stats">
       <?php foreach ($counts as $label=>$value): ?>
         <div class="stat">
@@ -240,18 +205,6 @@ function status_badge(string $status): string {
         </div>
       <?php endforeach; ?>
     </section>
-
-    <div class="panel">
-      <h2>Raccourcis</h2>
-      <p class="mb-0">
-        <?php if (admin_can_module('destinations',true,$user)): ?><a class="button primary" href="destination.php">Créer une destination</a><?php endif; ?>
-        <?php if (admin_can_module('heritage',true,$user)): ?><a class="button" href="heritage.php">Ajouter un patrimoine</a><?php endif; ?>
-        <?php if (admin_can_module('virtual_visits',true,$user)): ?><a class="button" href="virtual_visit.php">Ajouter une visite virtuelle</a><?php endif; ?>
-        <?php if (admin_can_module('images',true,$user)): ?><a class="button" href="image.php">Téléverser une image</a><?php endif; ?>
-        <?php if (admin_can_module('notifications',true,$user)): ?><a class="button" href="notification.php">Nouvelle notification</a><?php endif; ?>
-      </p>
-    </div>
-
   <?php else: ?>
     <p class="eyebrow">GESTION DE CONTENU</p>
     <div class="module-heading">
@@ -262,8 +215,7 @@ function status_badge(string $status): string {
       <?php if ($module==='destinations' && $canManageModule): ?><a class="button primary" href="destination.php">Ajouter une destination</a><?php endif; ?>
       <?php if ($module==='heritage' && $canManageModule): ?><a class="button primary" href="heritage.php">Ajouter un patrimoine</a><?php endif; ?>
       <?php if ($module==='virtual_visits' && $canManageModule): ?><a class="button primary" href="virtual_visit.php">Ajouter une visite virtuelle</a><?php endif; ?>
-      <?php if ($module==='categories' && $canManageModule): ?><a class="button primary" href="category.php">Ajouter une catégorie</a> 
-      <?php endif; ?>
+      <?php if ($module==='categories' && $canManageModule): ?><a class="button primary" href="category.php">Ajouter une catégorie</a><?php endif; ?>
       <?php if ($module==='images' && $canManageModule): ?><a class="button primary" href="image.php">Téléverser une image</a><?php endif; ?>
       </div>
       <?php endif; ?>
@@ -273,7 +225,6 @@ function status_badge(string $status): string {
       <a class="button primary" href="notification.php">Créer une notification</a>
     </div>
     <?php endif; ?>
-
     <div class="table-wrap">
       <table>
         <thead>

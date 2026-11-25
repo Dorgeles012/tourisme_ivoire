@@ -4,21 +4,19 @@ $access = is_array($settings['accessibilite_json'] ?? null) ? $settings['accessi
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Panels ===== */
   .panel {
     background: #fff;
     border: 1px solid #f1e4d8;
@@ -28,7 +26,6 @@ $access = is_array($settings['accessibilite_json'] ?? null) ? $settings['accessi
     margin-bottom: 0.85rem;
   }
   .panel:last-child { margin-bottom: 0; }
-
   .section-title {
     font-size: 0.85rem;
     font-weight: 800;
@@ -38,8 +35,6 @@ $access = is_array($settings['accessibilite_json'] ?? null) ? $settings['accessi
     border-bottom: 1px solid #f3ebe4;
     letter-spacing: -0.2px;
   }
-
-  /* ===== Grille 2 colonnes ===== */
   .grid.two-col {
     display: grid;
     grid-template-columns: 1fr;
@@ -51,8 +46,6 @@ $access = is_array($settings['accessibilite_json'] ?? null) ? $settings['accessi
       grid-template-columns: 1fr 1fr;
     }
   }
-
-  /* ===== Formulaire ===== */
   .form-grid {
     display: flex;
     flex-direction: column;
@@ -90,7 +83,6 @@ $access = is_array($settings['accessibilite_json'] ?? null) ? $settings['accessi
     background: #fff;
     box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.10);
   }
-
   .field input[type="checkbox"] {
     width: 16px;
     height: 16px;
@@ -98,7 +90,6 @@ $access = is_array($settings['accessibilite_json'] ?? null) ? $settings['accessi
     cursor: pointer;
     flex-shrink: 0;
   }
-
   .form-actions {
     margin-top: 0.35rem;
     padding-top: 0.65rem;
@@ -125,16 +116,12 @@ $access = is_array($settings['accessibilite_json'] ?? null) ? $settings['accessi
     transform: translateY(-1px);
     box-shadow: 0 5px 14px -2px rgba(234, 88, 12, 0.4);
   }
-
-  /* ===== Section contenu & données ===== */
   .panel p {
     font-size: 0.72rem;
     color: #8a7266;
     margin: 0 0 0.7rem;
     line-height: 1.5;
   }
-
-  /* ===== Grille des fonctionnalités ===== */
   .feature-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -164,8 +151,6 @@ $access = is_array($settings['accessibilite_json'] ?? null) ? $settings['accessi
     margin: 0;
     line-height: 1.5;
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 520px) {
     .panel { padding: 0.8rem 0.75rem 0.65rem; }
     .section-title { font-size: 0.78rem; }

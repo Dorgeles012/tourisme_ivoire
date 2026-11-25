@@ -68,6 +68,7 @@ class _TransportScreenState extends State<TransportScreen> {
         return;
       }
       final result = await AppAlert.runWithLoading(
+        // ignore: use_build_context_synchronously
         context,
         action: () => _service.reserve(int.parse('${route['id']}')),
       );

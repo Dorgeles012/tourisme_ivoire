@@ -78,7 +78,12 @@ http://127.0.0.1:8000/admin/login.php
 
 http://127.0.0.1:8001/client/
 
-php -S 127.0.0.1:8000 -t backend/public
+
+# Terminal 1 : API et administration
+php -S 127.0.0.1:8000 -t backend/public backend/router.php
+
+# Terminal 2 : portail client (même racine publique, processus distinct)
+php -S 127.0.0.1:8001 -t backend/public backend/router.php
 
 
 

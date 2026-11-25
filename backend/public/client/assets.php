@@ -5,6 +5,7 @@ $assets = [
     'portal.css' => ['text/css; charset=UTF-8', 'client/assets/portal.css'],
     'portal.js' => ['application/javascript; charset=UTF-8', 'client/assets/portal.js'],
     'alerts.css' => ['text/css; charset=UTF-8', 'client/assets/alerts.css'],
+    'sidebar.css' => ['text/css; charset=UTF-8', 'client/assets/sidebar.css'],
     'alerts.js' => ['application/javascript; charset=UTF-8', 'client/assets/alerts.js'],
 ];
 $name = (string)($_GET['file'] ?? '');

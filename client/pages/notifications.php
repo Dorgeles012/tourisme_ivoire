@@ -5,21 +5,19 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Panneau ===== */
   .notif-panel {
     background: #fff;
     border: 1px solid #f1e4d8;
@@ -40,15 +38,20 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
     padding-bottom: 0.55rem;
     border-bottom: 1px solid #f3ebe4;
   }
-  .notif-panel .panel-head form { margin: 0; }
+  .notif-head-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .notif-head-actions form { margin: 0; }
   .section-title {
     font-size: 0.85rem;
     font-weight: 700;
     color: #1c1410;
     margin: 0;
   }
-
-  /* ===== Bouton tout marquer ===== */
   .btn-read-all {
     padding: 0.35rem 0.65rem;
     border: 1px solid #f97316;
@@ -64,7 +67,33 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
   }
   .btn-read-all:hover { background: rgba(249, 115, 22, 0.08); }
 
-  /* ===== Liste ===== */
+  .btn-delete-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid #dc2626;
+    border-radius: 7px;
+    background: transparent;
+    color: #b91c1c;
+    font: inherit;
+    font-size: 0.65rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn-delete-all:hover { background: rgba(220, 38, 38, 0.08); }
+  .btn-delete-all svg,
+  .btn-delete svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
   .notif-list {
     display: flex;
     flex-direction: column;
@@ -90,7 +119,6 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
     background: #fff;
     border-left: 3px solid #f97316;
   }
-
   .notif-body { min-width: 0; }
   .notif-title-row {
     display: flex;
@@ -100,6 +128,7 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
     margin-bottom: 0.25rem;
     flex-wrap: wrap;
   }
+  .notif-title-row form { margin: 0; }
   .notif-title {
     font-size: 0.75rem;
     font-weight: 700;
@@ -122,7 +151,6 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
     color: #8a7266;
     letter-spacing: 0.02em;
   }
-
   .notif-action {
     margin-top: 0.5rem;
     padding-top: 0.45rem;
@@ -147,8 +175,6 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
     background: rgba(249, 115, 22, 0.08);
     transform: translateY(-1px);
   }
-
-  /* ===== Badge ===== */
   .badge {
     display: inline-flex;
     align-items: center;
@@ -166,7 +192,21 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
     color: #ea580c;
   }
 
-  /* ===== État vide ===== */
+  .btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+    background: transparent;
+    color: #b91c1c;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .btn-delete:hover { background: #fef2f2; }
   .empty { text-align: center; padding: 1rem 0.6rem; }
   .empty-icon {
     display: inline-flex;
@@ -192,33 +232,42 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
     margin: 0;
     line-height: 1.4;
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 520px) {
     .notif-panel { padding: 0.8rem 0.75rem 0.65rem; }
     .notif-card { padding: 0.6rem 0.7rem; }
     .notif-title { font-size: 0.72rem; }
     .notif-content { font-size: 0.65rem; }
     .btn-read { font-size: 0.62rem; padding: 0.3rem 0.6rem; }
-    .btn-read-all { font-size: 0.6rem; padding: 0.3rem 0.55rem; }
+    .btn-read-all, .btn-delete-all { font-size: 0.6rem; padding: 0.3rem 0.55rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    *, .notif-card, .btn-read, .btn-read-all { transition: none !important; }
+    *, .notif-card, .btn-read, .btn-read-all, .btn-delete-all { transition: none !important; }
   }
 </style>
 
 <section class="panel notif-panel">
   <header class="panel-head">
     <h2 class="section-title">Toutes vos notifications</h2>
-    <?php if ($hasUnread): ?>
-      <form method="post" data-confirm="Tout marquer comme lu ? Toutes vos notifications non lues seront marquées comme lues.">
-        <?= client_csrf_field() ?>
-        <input type="hidden" name="action" value="notification_read_all">
-        <button class="btn-read-all" type="submit">Tout marquer comme lu</button>
-      </form>
-    <?php endif; ?>
+    <div class="notif-head-actions">
+      <?php if ($rows): ?>
+        <form method="post" data-confirm="Supprimer toutes vos notifications ? Cette action est définitive.">
+          <?= client_csrf_field() ?>
+          <input type="hidden" name="action" value="notification_delete_all">
+          <button class="btn-delete-all" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"></path></svg>
+            Tout supprimer
+          </button>
+        </form>
+      <?php endif; ?>
+      <?php if ($hasUnread): ?>
+        <form method="post" data-confirm="Tout marquer comme lu ? Toutes vos notifications non lues seront marquées comme lues.">
+          <?= client_csrf_field() ?>
+          <input type="hidden" name="action" value="notification_read_all">
+          <button class="btn-read-all" type="submit">Tout marquer comme lu</button>
+        </form>
+      <?php endif; ?>
+    </div>
   </header>
-
   <?php if (!$rows): ?>
     <div class="empty">
       <div class="empty-icon">♧</div>
@@ -246,6 +295,14 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
               <?php if ($unread): ?>
                 <span class="badge pending">Non lue</span>
               <?php endif; ?>
+              <form method="post" data-confirm="Supprimer cette notification ? Cette action est définitive.">
+                <?= client_csrf_field() ?>
+                <input type="hidden" name="action" value="notification_delete">
+                <input type="hidden" name="id" value="<?= (int)$n['id'] ?>">
+                <button class="btn-delete" type="submit" aria-label="Supprimer cette notification" title="Supprimer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"></path></svg>
+                </button>
+              </form>
             </div>
             <p class="notif-content"><?= nl2br(client_h($n['contenu'] ?? '')) ?></p>
             <div class="notif-meta"><?= client_h(client_format_date($n['created_at'] ?? null)) ?></div>
@@ -253,7 +310,6 @@ $hasUnread = (bool)array_filter($rows, static fn($n) => empty($n['lu_at']));
               <div class="notif-action"><a class="btn-read" href="<?= client_h($contentHref) ?>">Voir le contenu</a></div>
             <?php endif; ?>
           </div>
-
           <?php if ($unread): ?>
             <form method="post" class="notif-action">
               <?= client_csrf_field() ?>

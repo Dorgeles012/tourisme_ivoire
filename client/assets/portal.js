@@ -498,6 +498,30 @@ document.addEventListener("click", (event) => {
       });
       if (!response.ok) return;
       const payload = await response.json();
+      const unreadCount = Number(payload?.data?.unread_count);
+      if (Number.isSafeInteger(unreadCount) && unreadCount >= 0) {
+        const bell = document.querySelector('[data-notification-bell]');
+        const bellCount = bell?.querySelector('[data-notification-count]');
+        if (bell && bellCount) {
+          bellCount.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+          bellCount.hidden = unreadCount === 0;
+          bell.setAttribute('aria-label', unreadCount > 0
+            ? `Notifications, ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}`
+            : 'Notifications');
+        }
+        const sidebarLink = document.querySelector('.portal-nav-link[href="?page=notifications"]');
+        let sidebarCount = sidebarLink?.querySelector('[data-sidebar-notification-count]');
+        if (unreadCount > 0 && sidebarLink && !sidebarCount) {
+          sidebarCount = document.createElement('span');
+          sidebarCount.className = 'portal-nav-count';
+          sidebarCount.dataset.sidebarNotificationCount = '';
+          sidebarLink.append(sidebarCount);
+        }
+        if (sidebarCount) {
+          sidebarCount.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+          sidebarCount.hidden = unreadCount === 0;
+        }
+      }
       const items = payload?.data?.items;
       if (!Array.isArray(items) || items.length === 0) return;
       const newest = items.reduce((latest, item) =>

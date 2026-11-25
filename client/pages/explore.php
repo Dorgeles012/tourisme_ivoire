@@ -1,5 +1,4 @@
 <?php
-// ===== Lecture et validation des filtres =====
 $readFilterId = static function (string $key): ?int {
     $raw = $_GET[$key] ?? null;
     if ($raw === null || $raw === '') return null;
@@ -17,7 +16,6 @@ $regionId     = $readFilterId('region_id');
 $departmentId = $readFilterId('departement_id');
 $pageNum      = max(1, (int)($_GET['p'] ?? 1));
 
-// ===== Construction de la requête destinations =====
 $args = ['page' => $pageNum, 'per_page' => 12];
 if ($query !== '')         $args['q'] = $query;
 if ($categorySlug !== '')  $args['categorie'] = $categorySlug;
@@ -29,14 +27,12 @@ $payload = ClientApi::data($api->request('GET', 'api/destinations?' . http_build
 $items   = is_array($payload['items'] ?? null) ? $payload['items'] : [];
 $total   = (int)($payload['total'] ?? count($items));
 
-// ===== Chargement des référentiels =====
 $categories = ClientApi::data($api->request('GET', 'api/categories'));
 $categories = is_array($categories) ? $categories : [];
 
 $districts = ClientApi::data($api->request('GET', 'api/districts'));
 $districts = is_array($districts) ? $districts : [];
 
-// Type du district sélectionné
 $districtType = '';
 foreach ($districts as $district) {
     if ((int)($district['id'] ?? 0) === $districtId) {
@@ -44,14 +40,12 @@ foreach ($districts as $district) {
     }
 }
 
-// Régions dépendantes du district
 $regions = ClientApi::data($api->request(
     'GET',
     'api/regions' . ($districtId === null ? '' : '?' . http_build_query(['district_id' => $districtId]))
 ));
 $regions = is_array($regions) ? $regions : [];
 
-// Départements dépendants de la région OU du district autonome
 $departmentFilter = $regionId !== null
     ? ['region_id' => $regionId]
     : ($districtId !== null && $districtType === 'autonome' ? ['district_id' => $districtId] : null);
@@ -60,7 +54,6 @@ $departments = $departmentFilter === null
     : ClientApi::data($api->request('GET', 'api/departements?' . http_build_query($departmentFilter)));
 $departments = is_array($departments) ? $departments : [];
 
-// ===== Label géographique =====
 $districtName = '';
 foreach ($districts as $d) {
     if ((int)($d['id'] ?? 0) === $districtId) { $districtName = (string)($d['nom'] ?? ''); break; }
@@ -77,7 +70,6 @@ foreach ($departments as $d) {
 $hasGeoFilter = $regionId !== null || $districtId !== null || $departmentId !== null;
 $geoLabel     = $departmentName ?: ($regionName ?: ($districtName ?: 'Toute la Côte d\'Ivoire'));
 
-// ===== Helpers de construction d'URL =====
 $buildUrl = static function (array $overrides = []) use (
     $query, $categorySlug, $districtId, $regionId, $departmentId
 ): string {
@@ -96,21 +88,19 @@ $buildUrl = static function (array $overrides = []) use (
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Barre supérieure ===== */
   .explore-topbar {
     background: #fff;
     border: 1px solid #f1e4d8;
@@ -149,8 +139,6 @@ $buildUrl = static function (array $overrides = []) use (
     min-width: 0;
   }
   .search-input-wrap input::placeholder { color: #d8bfa8; }
-
-  /* ===== Chip géographique ===== */
   .geo-row {
     display: flex;
     align-items: center;
@@ -191,7 +179,6 @@ $buildUrl = static function (array $overrides = []) use (
     text-align: left;
   }
   .geo-chip-caret { opacity: 0.65; flex-shrink: 0; font-size: 0.75rem; }
-
   .geo-clear {
     display: inline-flex;
     align-items: center;
@@ -207,8 +194,6 @@ $buildUrl = static function (array $overrides = []) use (
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
   .geo-clear:hover { background: #fff; color: #ea580c; border-color: #fcd9b5; }
-
-  /* ===== Chips catégories ===== */
   .categories-row {
     margin: 0 0 0.65rem;
     overflow: hidden;
@@ -248,8 +233,6 @@ $buildUrl = static function (array $overrides = []) use (
     border-color: transparent;
     box-shadow: 0 3px 10px -2px rgba(249, 115, 22, 0.3);
   }
-
-  /* ===== Compteur ===== */
   .results-count {
     display: flex;
     align-items: center;
@@ -265,8 +248,6 @@ $buildUrl = static function (array $overrides = []) use (
     border-radius: 50%;
     background: #f97316;
   }
-
-  /* ===== Grille destinations ===== */
   .explore-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -361,8 +342,6 @@ $buildUrl = static function (array $overrides = []) use (
     transform: translateY(-1px);
     box-shadow: 0 4px 12px -2px rgba(234, 88, 12, 0.4);
   }
-
-  /* ===== État vide ===== */
   .explore-empty {
     background: #fff;
     border: 1px solid #f1e4d8;
@@ -410,8 +389,6 @@ $buildUrl = static function (array $overrides = []) use (
     transition: transform 0.15s ease;
   }
   .btn-reset:hover { transform: translateY(-1px); }
-
-  /* ===== Panneau géo ===== */
   .geo-overlay {
     position: fixed;
     inset: 0;
@@ -425,7 +402,6 @@ $buildUrl = static function (array $overrides = []) use (
   }
   .geo-overlay[hidden] { display: none; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
   .geo-panel {
     width: 100%;
     max-width: 560px;
@@ -466,7 +442,6 @@ $buildUrl = static function (array $overrides = []) use (
     transition: background 0.15s ease;
   }
   .geo-close:hover { background: #fff8f3; }
-
   .geo-panel-body {
     padding: 0.85rem 0.95rem;
     overflow-y: auto;
@@ -524,8 +499,6 @@ $buildUrl = static function (array $overrides = []) use (
     box-shadow: 0 3px 10px -2px rgba(249, 115, 22, 0.3);
   }
   .geo-btn-apply:hover { transform: translateY(-1px); }
-
-  /* ===== Responsive ===== */
   @media (max-width: 640px) {
     .explore-grid {
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -543,7 +516,6 @@ $buildUrl = static function (array $overrides = []) use (
   }
 </style>
 
-<!-- ===== BARRE DE RECHERCHE + CHIP GÉOGRAPHIQUE ===== -->
 <section class="panel explore-topbar">
   <form method="get" class="explore-form" id="exploreForm" autocomplete="off">
     <input type="hidden" name="page" value="explore">
@@ -559,7 +531,6 @@ $buildUrl = static function (array $overrides = []) use (
     <?php if ($categorySlug !== ''): ?>
       <input type="hidden" name="categorie" value="<?= client_h($categorySlug) ?>">
     <?php endif; ?>
-
     <div class="search-row">
       <div class="search-input-wrap">
         <span class="search-icon" aria-hidden="true">🔍</span>
@@ -574,7 +545,6 @@ $buildUrl = static function (array $overrides = []) use (
       </div>
     </div>
   </form>
-
   <div class="geo-row">
     <button
       type="button"
@@ -585,7 +555,6 @@ $buildUrl = static function (array $overrides = []) use (
       <span class="geo-chip-label"><?= client_h($geoLabel) ?></span>
       <span class="geo-chip-caret" aria-hidden="true">▾</span>
     </button>
-
     <?php if ($hasGeoFilter): ?>
       <a
         href="<?= client_h($buildUrl(['district_id' => null, 'region_id' => null, 'departement_id' => null])) ?>"
@@ -596,7 +565,6 @@ $buildUrl = static function (array $overrides = []) use (
   </div>
 </section>
 
-<!-- ===== FILTRES CATÉGORIES ===== -->
 <?php if (count($categories) > 0): ?>
 <section class="categories-row" aria-label="Filtrer par catégorie">
   <div class="categories-scroll">
@@ -618,7 +586,6 @@ $buildUrl = static function (array $overrides = []) use (
 </section>
 <?php endif; ?>
 
-<!-- ===== COMPTEUR ===== -->
 <?php if ($total > 0): ?>
 <div class="results-count">
   <span class="dot" aria-hidden="true"></span>
@@ -626,7 +593,6 @@ $buildUrl = static function (array $overrides = []) use (
 </div>
 <?php endif; ?>
 
-<!-- ===== GRILLE DES DESTINATIONS ===== -->
 <?php if (!$items): ?>
   <section class="panel explore-empty">
     <div class="empty">
@@ -667,14 +633,12 @@ $buildUrl = static function (array $overrides = []) use (
   </section>
 <?php endif; ?>
 
-<!-- ===== PANNEAU GÉOGRAPHIQUE ===== -->
 <div class="geo-overlay" id="geoOverlay" hidden>
   <div class="geo-panel" role="dialog" aria-modal="true" aria-labelledby="geoPanelTitle">
     <div class="geo-panel-head">
       <h2 id="geoPanelTitle">Filtrer par localisation</h2>
       <button type="button" class="geo-close" data-close-geo aria-label="Fermer">✕</button>
     </div>
-
     <div class="geo-panel-body">
       <div class="geo-step">
         <label class="geo-step-label" for="geoDistrict">District</label>
@@ -689,7 +653,6 @@ $buildUrl = static function (array $overrides = []) use (
           <?php endforeach; ?>
         </select>
       </div>
-
       <div class="geo-step" id="geoRegionStep" <?= $districtId === null ? 'hidden' : '' ?>>
         <label class="geo-step-label" for="geoRegion">Région</label>
         <select id="geoRegion" class="geo-select">
@@ -701,7 +664,6 @@ $buildUrl = static function (array $overrides = []) use (
           <?php endforeach; ?>
         </select>
       </div>
-
       <div class="geo-step" id="geoDeptStep" <?= !$departments ? 'hidden' : '' ?>>
         <label class="geo-step-label" for="geoDept">Département</label>
         <select id="geoDept" class="geo-select">
@@ -714,11 +676,9 @@ $buildUrl = static function (array $overrides = []) use (
         </select>
       </div>
     </div>
-
     <div class="geo-panel-foot">
       <button type="button" class="geo-btn-clear" data-clear-geo>Effacer</button>
       <button type="button" class="geo-btn-apply" data-apply-geo>Appliquer</button>
     </div>
   </div>
 </div>
-

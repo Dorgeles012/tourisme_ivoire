@@ -6,21 +6,19 @@ $comments = is_array($comments) ? $comments : [];
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Header ===== */
   .page-header {
     margin-bottom: 0.85rem;
   }
@@ -53,15 +51,11 @@ $comments = is_array($comments) ? $comments : [];
     color: #8a7266;
     margin: 0;
   }
-
-  /* ===== Panel commentaires ===== */
   .comments-panel {
     max-width: 640px;
     margin: 0 auto;
     padding: 0.85rem;
   }
-
-  /* ===== Liste commentaires ===== */
   .comments-list {
     display: flex;
     flex-direction: column;
@@ -106,8 +100,6 @@ $comments = is_array($comments) ? $comments : [];
     margin: 0;
     overflow-wrap: break-word;
   }
-
-  /* ===== Formulaire commentaire ===== */
   .comment-form {
     display: flex;
     gap: 0.4rem;
@@ -149,7 +141,6 @@ $comments = is_array($comments) ? $comments : [];
     background: #ea580c;
     transform: scale(1.05);
   }
-
   .comment-login {
     text-align: center;
     font-size: 0.75rem;
@@ -162,8 +153,6 @@ $comments = is_array($comments) ? $comments : [];
     text-decoration: none;
   }
   .comment-login a:hover { text-decoration: underline; }
-
-  /* ===== État vide ===== */
   .empty {
     text-align: center;
     padding: 1rem 0.6rem;
@@ -192,8 +181,6 @@ $comments = is_array($comments) ? $comments : [];
     margin: 0;
     line-height: 1.4;
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 520px) {
     .page-title { font-size: 1rem; }
     .comments-panel { padding: 0.7rem; }

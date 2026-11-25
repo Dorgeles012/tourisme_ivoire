@@ -7,21 +7,19 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
 ?>
 
 <style>
-  /* ===== Reset global (1 seule fois) ===== */
+  :root { --font-scale: 0.85; }
   html, body {
     overflow-x: hidden;
     max-width: 100vw;
   }
+  html { font-size: calc(1rem * var(--font-scale)); }
   *, *::before, *::after { box-sizing: border-box; }
-
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
     color: #1c1410;
   }
-
-  /* ===== Conteneur principal ===== */
   .dest-detail {
     background: #fff;
     border: 1px solid #f1e4d8;
@@ -33,8 +31,6 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
     min-width: 0;
     overflow: hidden;
   }
-
-  /* ===== Retour ===== */
   .dest-back {
     display: inline-block;
     font-size: 0.7rem;
@@ -45,8 +41,6 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
     transition: color 0.15s ease;
   }
   .dest-back:hover { color: #ea580c; }
-
-  /* ===== Hero ===== */
   .dest-hero {
     width: 100%;
     aspect-ratio: 16 / 9;
@@ -61,8 +55,6 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
     object-fit: cover;
     display: block;
   }
-
-  /* ===== En-tête ===== */
   .dest-head {
     margin-bottom: 0.75rem;
     padding-bottom: 0.6rem;
@@ -91,8 +83,6 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
     overflow-wrap: break-word;
     word-wrap: break-word;
   }
-
-  /* ===== Contenu ===== */
   .dest-content,
   .dest-section {
     margin-bottom: 0.85rem;
@@ -114,8 +104,6 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
-
-  /* ===== Galerie ===== */
   .dest-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -149,8 +137,6 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
-  /* ===== Carte ===== */
   .dest-map {
     margin-bottom: 0.85rem;
   }
@@ -174,8 +160,6 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
     border-color: #f97316;
     color: #ea580c;
   }
-
-  /* ===== Actions ===== */
   .dest-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -222,8 +206,6 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
     background: rgba(249, 115, 22, 0.08);
     transform: translateY(-1px);
   }
-
-  /* ===== Responsive ===== */
   @media (max-width: 640px) {
     .dest-detail { padding: 0.75rem 0.7rem 0.7rem; }
     .dest-title { font-size: 1rem; }
@@ -241,7 +223,6 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
 </style>
 
 <article class="panel dest-detail">
-
   <a class="dest-back" href="?page=explore">← Retour à l'exploration</a>
 
   <?php if (!empty($destination['image_principale'])): ?>
@@ -327,5 +308,4 @@ $images = is_array($destination['images'] ?? null) ? $destination['images'] : []
       <a class="btn-primary" href="?page=login">Connectez-vous pour enregistrer vos favoris et visites</a>
     <?php endif; ?>
   </div>
-
 </article>
