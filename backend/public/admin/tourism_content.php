@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/admin/bootstrap.php';
-require_once dirname(__DIR__, 2) . '/services/ContentNotificationService.php';
-admin_require_module('destinations', true);
+$adminUser = admin_require_module('destinations', true);
 
 function tourism_content_public_base(): string {
     $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '/admin/tourism_content.php'));
@@ -59,51 +58,35 @@ function tourism_content_upload(?array $upload): ?array {
 }
 
 $modules = [
-    'actualites' => ['label'=>'Actualités', 'table'=>'actualites', 'name'=>'titre', 'fields'=>['titre'=>'Titre','slug'=>'Slug','resume'=>'Résumé','contenu'=>'Contenu','categorie'=>'Catégorie','image_url'=>'Photo','published_at'=>'Publication'], 'text'=>['resume','contenu']],
-    'promotions' => ['label'=>'Promotions', 'table'=>'promotions', 'name'=>'titre', 'fields'=>['titre'=>'Titre','slug'=>'Slug','description'=>'Description','reduction'=>'Réduction','date_debut'=>'Début','date_fin'=>'Fin','image_url'=>'Photo'], 'text'=>['description']],
-    'hebergements' => ['label'=>'Hébergements', 'table'=>'hebergements', 'name'=>'nom', 'fields'=>['nom'=>'Nom','slug'=>'Slug','type'=>'Type','description'=>'Description','localite'=>'Localité','adresse'=>'Adresse','telephone'=>'Téléphone','prix_min'=>'Prix minimum / nuit','devise'=>'Devise','image_url'=>'Photo'], 'text'=>['description']],
-    'activites' => ['label'=>'Activités', 'table'=>'activites_touristiques', 'name'=>'nom', 'fields'=>['nom'=>'Nom','slug'=>'Slug','type'=>'Type','description'=>'Description','localite'=>'Localité','adresse'=>'Adresse','duree'=>'Durée','prix'=>'Prix','devise'=>'Devise','image_url'=>'Photo'], 'text'=>['description']],
+    'actualites' => ['label'=>'Actualités', 'fields'=>['titre'=>'Titre','slug'=>'Slug','resume'=>'Résumé','contenu'=>'Contenu','categorie'=>'Catégorie','image_url'=>'Photo','published_at'=>'Publication'], 'text'=>['resume','contenu']],
+    'promotions' => ['label'=>'Promotions', 'fields'=>['titre'=>'Titre','slug'=>'Slug','description'=>'Description','reduction'=>'Réduction','date_debut'=>'Début','date_fin'=>'Fin','image_url'=>'Photo'], 'text'=>['description']],
+    'hebergements' => ['label'=>'Hébergements', 'fields'=>['nom'=>'Nom','slug'=>'Slug','type'=>'Type','description'=>'Description','localite'=>'Localité','adresse'=>'Adresse','telephone'=>'Téléphone','prix_min'=>'Prix minimum / nuit','devise'=>'Devise','image_url'=>'Photo'], 'text'=>['description']],
+    'activites' => ['label'=>'Activités', 'fields'=>['nom'=>'Nom','slug'=>'Slug','type'=>'Type','description'=>'Description','localite'=>'Localité','adresse'=>'Adresse','duree'=>'Durée','prix'=>'Prix','devise'=>'Devise','image_url'=>'Photo'], 'text'=>['description']],
 ];
 $type = (string)($_GET['type'] ?? $_POST['type'] ?? 'actualites');
 if (!isset($modules[$type])) $type = 'actualites';
 $config = $modules[$type];
+$config['name'] = TourismContentService::modules()[$type]['name'];
 $pdo = db();
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     admin_check_csrf();
     $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
     $action = (string)($_POST['action'] ?? 'save');
-    if ($action === 'delete' && $id) {
-        $pdo->prepare('UPDATE '.$config['table'].' SET deleted_at=NOW() WHERE id=?')->execute([$id]);
+    if ($action === 'delete') {
+        if (!$id || $id < 1) throw new InvalidArgumentException('Identifiant de contenu invalide.');
+        TourismContentService::delete($pdo, $type, (int)$id, (int)$adminUser['id'], 'admin');
         admin_flash('Contenu retiré.');
         header('Location: tourism_content.php?type='.$type);
         exit;
     }
-    $wasPublished = false;
-    $currentImage = null;
-    if ($id) {
-        $current = $pdo->prepare('SELECT statut,image_url FROM '.$config['table'].' WHERE id=? AND deleted_at IS NULL');
-        $current->execute([$id]);
-        $currentRow = $current->fetch();
-        if (!$currentRow) throw new InvalidArgumentException('Contenu introuvable.');
-        $wasPublished = $currentRow['statut'] === 'publie';
-        $currentImage = $currentRow['image_url'];
-    }
+    $currentRow = $id ? TourismContentService::adminFind($pdo, $type, (int)$id) : null;
+    if ($id && !$currentRow) throw new InvalidArgumentException('Contenu introuvable.');
+    $currentImage = $currentRow['image_url'] ?? null;
     $values = [];
     foreach ($config['fields'] as $key => $label) {
         if ($key === 'image_url') continue;
         $value = trim((string)($_POST[$key] ?? ''));
-        if ($key === 'slug' && $value === '') {
-            $source = (string)($_POST[$config['name']] ?? 'contenu');
-            $source = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $source) ?: $source;
-            $value = strtolower(trim(preg_replace('/[^a-zA-Z0-9]+/', '-', $source) ?? '', '-'));
-        }
-        if ($key === 'slug' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $value)) {
-            throw new InvalidArgumentException('Slug invalide. Utilisez des lettres minuscules, chiffres et tirets.');
-        }
         if ($value === '') $value = null;
-        if (in_array($key, ['published_at','date_debut','date_fin'], true) && $value !== null) {
-            $value = str_replace('T', ' ', $value) . (strlen($value) === 16 ? ':00' : '');
-        }
         $values[$key] = $value;
     }
     $uploadData = $_FILES['photo'] ?? null;
@@ -113,49 +96,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $upload = tourism_content_upload($uploadData);
     $values['image_url'] = $upload['url'] ?? $currentImage;
     $status = (string)($_POST['statut'] ?? 'brouillon');
-    if (!in_array($status, ['brouillon','publie','archive'], true)) $status = 'brouillon';
     $values['statut'] = $status;
     try {
-        if ($id) {
-            $set = implode(',', array_map(static fn($key) => '`'.$key.'`=?', array_keys($values)));
-            $pdo->prepare('UPDATE '.$config['table'].' SET '.$set.' WHERE id=? AND deleted_at IS NULL')
-                ->execute([...array_values($values), $id]);
-        } else {
-            $columns = array_keys($values);
-            $sql = 'INSERT INTO '.$config['table'].' (`'.implode('`,`', $columns).'`) VALUES ('.implode(',', array_fill(0, count($columns), '?')).')';
-            $pdo->prepare($sql)->execute(array_values($values));
-        }
+        $values['id'] = $id ?: null;
+        $saved = TourismContentService::save($pdo, $type, $values, (int)$adminUser['id'], 'admin');
+        $status = $saved['statut'];
     } catch (Throwable $e) {
         if ($upload !== null && is_file($upload['disk_path'])) @unlink($upload['disk_path']);
         throw $e;
-    }
-    $availableNow = true;
-    if ($type === 'actualites' && !empty($values['published_at'])) {
-        $publishTime = strtotime((string)$values['published_at']);
-        $availableNow = $publishTime !== false && $publishTime <= time();
-    }
-    if ($type === 'promotions') {
-        $startTime = strtotime((string)$values['date_debut']);
-        $endTime = strtotime((string)$values['date_fin']);
-        $availableNow = $startTime !== false && $endTime !== false && $startTime <= time() && $endTime >= time();
-    }
-    if ($status === 'publie' && !$wasPublished && $availableNow) {
-        $title = (string)($values[$config['name']] ?? 'Nouveau contenu');
-        $summary = (string)($values['resume'] ?? $values['description'] ?? $values['contenu'] ?? 'Découvrez ce nouveau contenu sur Tourisme Ivoire.');
-        ContentNotificationService::broadcast($title, $summary, $type, (string)$values['slug']);
     }
     admin_flash($status === 'publie' ? 'Contenu publié pour le Web Client et Flutter.' : 'Contenu enregistré.');
     header('Location: tourism_content.php?type='.$type);
     exit;
 }
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
-$editing = null;
-if ($id) {
-    $q = $pdo->prepare('SELECT * FROM '.$config['table'].' WHERE id=? AND deleted_at IS NULL');
-    $q->execute([$id]);
-    $editing = $q->fetch() ?: null;
-}
-$rows = $pdo->query('SELECT id,'.$config['name'].' AS titre,slug,statut,updated_at FROM '.$config['table'].' WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 200')->fetchAll();
+$editing = $id ? TourismContentService::adminFind($pdo, $type, (int)$id) : null;
+$rows = TourismContentService::adminList($pdo, $type);
 $message = admin_flash();
 $csrf = admin_csrf();
 ?>

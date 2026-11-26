@@ -98,4 +98,21 @@ final class TransportController {
             throw $e;
         }
     }
+
+    public static function adminUpdateReservationStatus(int $id): never {
+        $actorId = AuthMiddleware::requireRole(['Sadmin']);
+        $data = request_json();
+        $status = $data['statut'] ?? null;
+        if ($id < 1 || !is_string($status) || !in_array($status, ['demande','confirmee','annulee','terminee'], true)) {
+            api_error('validation_error', 'Statut de réservation invalide.', 422);
+        }
+        try {
+            $result = ReservationService::updateStatus(db(), $id, $status, $actorId, 'api');
+        } catch (OutOfBoundsException $error) {
+            api_error('not_found', $error->getMessage(), 404);
+        } catch (DomainException) {
+            api_error('forbidden', 'Un compte Sadmin actif est requis.', 403);
+        }
+        json_response(['data' => $result]);
+    }
 }

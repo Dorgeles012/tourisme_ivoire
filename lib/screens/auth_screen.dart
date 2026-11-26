@@ -68,6 +68,7 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _submit() async {
+    if (_busy) return;
     final validationError = _validationError();
     if (validationError != null) {
       await AppAlert.warning(context, validationError);
@@ -77,11 +78,11 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       switch (_mode) {
         case _AuthMode.login:
-          await widget.api.login(_email.text, _password.text);
-          if (mounted) Navigator.of(context).pop(true);
+          final user = await widget.api.login(_email.text, _password.text);
+          if (mounted) Navigator.of(context).pop(user);
           break;
         case _AuthMode.register:
-          await widget.api.register(
+          final user = await widget.api.register(
             name: _name.text,
             firstName: _firstName.text,
             phone: _phone.text,
@@ -94,7 +95,7 @@ class _AuthScreenState extends State<AuthScreen> {
               builder: (_) => ProfilePhotoSetupScreen(api: widget.api),
             ),
           );
-          if (mounted) Navigator.of(context).pop(true);
+          if (mounted) Navigator.of(context).pop(user);
           break;
         case _AuthMode.forgot:
           await widget.api.forgotPassword(_email.text);
@@ -131,18 +132,18 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   String get _title => switch (_mode) {
-        _AuthMode.login => 'Connexion',
-        _AuthMode.register => 'Créer un compte',
-        _AuthMode.forgot => 'Mot de passe oublié',
-        _AuthMode.reset => 'Réinitialiser',
-      };
+    _AuthMode.login => 'Connexion',
+    _AuthMode.register => 'Créer un compte',
+    _AuthMode.forgot => 'Mot de passe oublié',
+    _AuthMode.reset => 'Réinitialiser',
+  };
 
   String get _submitLabel => switch (_mode) {
-        _AuthMode.login => 'Se connecter',
-        _AuthMode.register => 'Créer mon compte',
-        _AuthMode.forgot => 'Envoyer le code',
-        _AuthMode.reset => 'Réinitialiser',
-      };
+    _AuthMode.login => 'Se connecter',
+    _AuthMode.register => 'Créer mon compte',
+    _AuthMode.forgot => 'Envoyer le code',
+    _AuthMode.reset => 'Réinitialiser',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -172,10 +173,7 @@ class _AuthScreenState extends State<AuthScreen> {
               background: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    'lib/images/Tourisme.jpg',
-                    fit: BoxFit.cover,
-                  ),
+                  Image.asset('lib/images/Tourisme.jpg', fit: BoxFit.cover),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -336,9 +334,7 @@ class _GlowBlob extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color, color.withValues(alpha: 0)],
-        ),
+        gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
       ),
     );
   }
@@ -416,10 +412,7 @@ class _FormContent extends StatelessWidget {
         borderRadius: BorderRadius.circular(kRadiusMd),
         borderSide: const BorderSide(color: ivorianTerracotta, width: 1.5),
       ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
     );
   }
 
@@ -451,10 +444,8 @@ class _FormContent extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.5,
-              ),
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -0.5),
         ),
         const SizedBox(height: 28),
         if (mode == _AuthMode.register) ...[
@@ -559,8 +550,7 @@ class _FormContent extends StatelessWidget {
             child: TextButton(
               onPressed: () => onModeChange(_AuthMode.forgot),
               style: TextButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               ),
               child: const Text(
                 'Mot de passe oublié ?',
@@ -606,30 +596,30 @@ class _FormContent extends StatelessWidget {
   }
 
   String get _subtitle => switch (mode) {
-        _AuthMode.login => 'Bon retour parmi nous !',
-        _AuthMode.register => 'Rejoignez la communauté Tourisme Ivoire.',
-        _AuthMode.forgot => 'Recevez un code de réinitialisation.',
-        _AuthMode.reset => 'Choisissez un nouveau mot de passe.',
-      };
+    _AuthMode.login => 'Bon retour parmi nous !',
+    _AuthMode.register => 'Rejoignez la communauté Tourisme Ivoire.',
+    _AuthMode.forgot => 'Recevez un code de réinitialisation.',
+    _AuthMode.reset => 'Choisissez un nouveau mot de passe.',
+  };
 
   String get _switchText => switch (mode) {
-        _AuthMode.login => 'Pas encore de compte ?',
-        _AuthMode.register => 'Déjà inscrit ?',
-        _AuthMode.forgot => 'Vous vous en souvenez ?',
-        _AuthMode.reset => 'Retour à la',
-      };
+    _AuthMode.login => 'Pas encore de compte ?',
+    _AuthMode.register => 'Déjà inscrit ?',
+    _AuthMode.forgot => 'Vous vous en souvenez ?',
+    _AuthMode.reset => 'Retour à la',
+  };
 
   String get _switchLabel => switch (mode) {
-        _AuthMode.login => 'Créer un compte',
-        _AuthMode.register => 'Se connecter',
-        _AuthMode.forgot => 'Se connecter',
-        _AuthMode.reset => 'connexion',
-      };
+    _AuthMode.login => 'Créer un compte',
+    _AuthMode.register => 'Se connecter',
+    _AuthMode.forgot => 'Se connecter',
+    _AuthMode.reset => 'connexion',
+  };
 
   _AuthMode get _switchMode => switch (mode) {
-        _AuthMode.login => _AuthMode.register,
-        _AuthMode.register => _AuthMode.login,
-        _AuthMode.forgot => _AuthMode.login,
-        _AuthMode.reset => _AuthMode.login,
-      };
+    _AuthMode.login => _AuthMode.register,
+    _AuthMode.register => _AuthMode.login,
+    _AuthMode.forgot => _AuthMode.login,
+    _AuthMode.reset => _AuthMode.login,
+  };
 }

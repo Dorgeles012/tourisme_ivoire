@@ -43,14 +43,20 @@ class ApiService {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final token = await _tokenStore.readToken();
-          if (token != null && token.isNotEmpty) {
-            options.headers['Authorization'] = 'Bearer $token';
+          if (!_isUnauthenticatedPath(options.path)) {
+            final token = await _tokenStore.readToken();
+            if (token != null && token.isNotEmpty) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
           }
           handler.next(options);
         },
         onError: (error, handler) async {
-          if (error.response?.statusCode == 401) {
+          final body = error.response?.data;
+          final errorBody = body is Map ? body['error'] : null;
+          final code = errorBody is Map ? errorBody['code'] : null;
+          if (error.response?.statusCode == 401 &&
+              const {'unauthorized', 'invalid_token'}.contains(code)) {
             await _tokenStore.clearToken();
           }
           handler.next(error);
@@ -274,6 +280,15 @@ class ApiService {
   Future<List<dynamic>> getReservations() async =>
       _asList(await _get('api/reservations'));
 
+  Future<Map<String, dynamic>> updateReservationStatus(
+    int reservationId,
+    String status,
+  ) async => _asMap(
+    await _put('api/admin/reservations/$reservationId/status', {
+      'statut': status,
+    }),
+  );
+
   Future<List<dynamic>> getVideos({int page = 1}) async =>
       _asList(await _get('api/videos', query: {'page': page}));
 
@@ -380,6 +395,32 @@ class ApiService {
     const supported = {'actualites', 'promotions', 'hebergements', 'activites'};
     if (!supported.contains(type)) throw ArgumentError.value(type, 'type');
     return _asList(await _get('api/contenus/$type'));
+  }
+
+  Future<Map<String, dynamic>> saveTourismContent(
+    String type,
+    Map<String, dynamic> content, {
+    bool update = false,
+  }) async {
+    const supported = {'actualites', 'promotions', 'hebergements', 'activites'};
+    if (!supported.contains(type)) throw ArgumentError.value(type, 'type');
+    final response = update
+        ? await _dio.put<Map<String, dynamic>>(
+            'api/admin/contenus/$type',
+            data: content,
+          )
+        : await _dio.post<Map<String, dynamic>>(
+            'api/admin/contenus/$type',
+            data: content,
+          );
+    return _asMap(_unwrap(response.data));
+  }
+
+  Future<void> deleteTourismContent(String type, int id) async {
+    const supported = {'actualites', 'promotions', 'hebergements', 'activites'};
+    if (!supported.contains(type)) throw ArgumentError.value(type, 'type');
+    if (id < 1) throw ArgumentError.value(id, 'id');
+    await _dio.delete<void>('api/admin/contenus/$type/$id');
   }
 
   Future<List<dynamic>> getVirtualVisits() async =>
@@ -497,7 +538,27 @@ class ApiService {
       throw const FormatException('Jeton d’authentification absent.');
     }
     await _tokenStore.saveToken(token);
-    return Map<String, dynamic>.from(payload);
+    if (await _tokenStore.readToken() != token) {
+      await _tokenStore.clearToken();
+      throw StateError('Le jeton de session n’a pas été enregistré.');
+    }
+    try {
+      return await currentUser();
+    } catch (_) {
+      await _tokenStore.clearToken();
+      rethrow;
+    }
+  }
+
+  bool _isUnauthenticatedPath(String path) {
+    final normalizedPath = Uri.tryParse(path)?.path
+        .replaceFirst(RegExp(r'^/'), '');
+    return const {
+      'api/auth/login',
+      'api/auth/register',
+      'api/auth/forgot-password',
+      'api/auth/reset-password',
+    }.contains(normalizedPath);
   }
 
   void dispose() {}

@@ -24,4 +24,8 @@ require_once APP_ROOT . '/models/UserModel.php';
 require_once APP_ROOT . '/services/JwtService.php';
 require_once APP_ROOT . '/services/MailService.php';
 require_once APP_ROOT . '/services/BadgeService.php';
+require_once APP_ROOT . '/services/ContentNotificationService.php';
+require_once APP_ROOT . '/services/TourismContentService.php';
+require_once APP_ROOT . '/services/AuditLogService.php';
+require_once APP_ROOT . '/services/ReservationService.php';
 require_once APP_ROOT . '/middleware/AuthMiddleware.php';

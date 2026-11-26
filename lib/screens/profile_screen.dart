@@ -15,11 +15,13 @@ class ProfileScreen extends StatefulWidget {
     required this.api,
     required this.onThemeChanged,
     required this.onAccessibilityChanged,
+    this.onAuthenticated,
     super.key,
   });
   final ApiService api;
   final ValueChanged<String> onThemeChanged;
   final ValueChanged<Map<String, dynamic>> onAccessibilityChanged;
+  final VoidCallback? onAuthenticated;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -37,25 +39,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _reload() => setState(() => _user = widget.api.currentUser());
 
   Future<void> _authenticate() async {
-    final authenticated = await navigateTo<bool>(
+    final user = await navigateTo<Map<String, dynamic>>(
       context,
       AuthScreen(api: widget.api),
     );
     if (!mounted) return;
-    if (authenticated == true) {
+    if (user != null) {
+      setState(() => _user = Future.value(user));
+      widget.onAuthenticated?.call();
+    }
+    if (user?['role'] == 'Sadmin') {
       try {
         await AppAlert.runWithLoading(
           context,
           action: () async {
-            final user = await widget.api.currentUser();
-            if (user['role'] == 'Sadmin') {
-              final code = await widget.api.createAdminHandoff();
-              final opened = await launchUrl(
-                widget.api.adminHandoffUri(code),
-                mode: LaunchMode.externalApplication,
-              );
-              if (!opened) throw StateError('Impossible to open admin portal.');
-            }
+            final code = await widget.api.createAdminHandoff();
+            final opened = await launchUrl(
+              widget.api.adminHandoffUri(code),
+              mode: LaunchMode.externalApplication,
+            );
+            if (!opened) throw StateError('Impossible to open admin portal.');
           },
         );
       } catch (error) {
@@ -64,7 +67,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         }
       }
     }
-    if (mounted) _reload();
   }
 
   Future<void> _editProfile(Map<String, dynamic> user) async {
@@ -140,6 +142,18 @@ class _UnauthenticatedView extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               Image.asset('lib/images/Profile.avif', fit: BoxFit.cover),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFFF97316).withValues(alpha: .78),
+                      const Color(0xFFC2410C).withValues(alpha: .78),
+                    ],
+                  ),
+                ),
+              ),
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -350,7 +364,13 @@ class _AuthenticatedView extends StatelessWidget {
       padding: EdgeInsets.zero,
       children: [
         Container(
-          decoration: const BoxDecoration(gradient: kAppBarGradient),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF000000), Color(0xFF986652)],
+            ),
+          ),
           child: SafeArea(
             bottom: false,
             child: Stack(
@@ -915,25 +935,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Modifier mon profil'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(
-              onPressed: _busy ? null : _save,
-              style: FilledButton.styleFrom(
-                backgroundColor: ivorianOrange,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(kRadiusMd),
-                ),
-                textStyle: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
-              ),
-              child: Text(_busy ? 'Enregistrement…' : 'Enregistrer'),
-            ),
-          ),
-        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),

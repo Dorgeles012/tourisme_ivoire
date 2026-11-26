@@ -207,6 +207,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (_contentRevision == revision) setState(() => _contentRevision++);
   }
 
+  void _openHome() {
+    if (mounted && _index != 0) setState(() => _index = 0);
+  }
+
   List<Widget> get _pages => [
     HomeScreen(
       api: _api,
@@ -220,6 +224,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       api: _api,
       onThemeChanged: widget.onThemeChanged,
       onAccessibilityChanged: widget.onAccessibilityChanged,
+      onAuthenticated: _openHome,
     ),
   ];
 

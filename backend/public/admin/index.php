@@ -17,6 +17,7 @@ $modules = [
     'reservations' => ['label'=>'Réservations','sql'=>"SELECT id,reference AS label,statut FROM reservations ORDER BY created_at DESC",'values'=>['demande','confirmee','annulee','terminee']],
     'reviews' => ['label'=>'Avis','sql'=>"SELECT a.id,CONCAT(d.nom,' — ',a.note,'/5') AS label,a.statut FROM avis a JOIN destinations d ON d.id=a.destination_id WHERE a.deleted_at IS NULL ORDER BY a.created_at DESC",'values'=>['en_attente','publie','rejete']],
     'notifications' => ['label'=>'Notifications','sql'=>"SELECT id,titre AS label,IF(lu_at IS NULL,'non_lue','lue') AS statut FROM notifications ORDER BY created_at DESC",'values'=>[]],
+    'activity' => ['label'=>'Journal d’activité','sql'=>"SELECT e.id,CONCAT(DATE_FORMAT(e.created_at,'%Y-%m-%d %H:%i'),' · ',e.source,' · ',e.module,' · ',e.action,' · ',e.entity_type,' #',COALESCE(CAST(e.entity_id AS CHAR),'—'),' · ',COALESCE(u.email,'compte supprimé'),' · ',COALESCE(JSON_UNQUOTE(JSON_EXTRACT(e.metadata,'$.status_before')),JSON_UNQUOTE(JSON_EXTRACT(e.metadata,'$.from')),'—'),' → ',COALESCE(JSON_UNQUOTE(JSON_EXTRACT(e.metadata,'$.status_after')),JSON_UNQUOTE(JSON_EXTRACT(e.metadata,'$.to')),'—')) AS label,e.outcome AS statut FROM audit_events e LEFT JOIN utilisateurs u ON u.id=e.actor_user_id ORDER BY e.created_at DESC",'values'=>[]],
 ];
 $module = (string)($_GET['module'] ?? '');
 $config = $modules[$module] ?? null;
@@ -46,7 +47,7 @@ $messageType = admin_flash_type();
 $csrf = admin_csrf();
 function status_badge(string $status): string {
     $map = [
-        'actif' => 'success', 'publie' => 'success', 'confirmee' => 'success', 'terminee' => 'success', 'lue' => 'secondary',
+        'actif' => 'success', 'publie' => 'success', 'confirmee' => 'success', 'terminee' => 'success', 'success' => 'success', 'lue' => 'secondary',
         'inactif' => 'secondary', 'brouillon' => 'warning', 'en_attente' => 'warning', 'demande' => 'warning', 'non_lue' => 'warning',
         'suspendu' => 'danger', 'archive' => 'dark', 'annulee' => 'danger', 'rejete' => 'danger',
     ];

@@ -26,6 +26,7 @@ $sidebarLinks = [
  ['label'=>'Images','href'=>'index.php?module=images','page'=>'index.php','module'=>'images'],
  ['label'=>'Réservations','href'=>'index.php?module=reservations','page'=>'index.php','module'=>'reservations'],
  ['label'=>'Notifications','href'=>'notification.php','page'=>'notification.php','module'=>''],
+ ['label'=>'Journal d’activité','href'=>'index.php?module=activity','page'=>'index.php','module'=>'activity'],
  ['label'=>'Assistance clients','href'=>'support.php','page'=>'support.php','module'=>''],
  ['label'=>'Paramètres','href'=>'parametres.php','page'=>'parametres.php','module'=>''],
 ];
