@@ -1,0 +1,2 @@
+import 'user.dart';
+class AuthResponse { final String token; final String? refreshToken; final User? user; const AuthResponse({required this.token,this.refreshToken,this.user}); factory AuthResponse.fromJson(Map<String,dynamic> json){final u=json['user'];return AuthResponse(token:(json['token']??json['access_token']??'').toString(),refreshToken:json['refresh_token']?.toString(),user:u is Map?User.fromJson(Map<String,dynamic>.from(u)):null);} }

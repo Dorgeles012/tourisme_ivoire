@@ -1,0 +1,1 @@
+if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){const image=entry.target;if(image.dataset.src){image.src=image.dataset.src;delete image.dataset.src}observer.unobserve(image)}}));document.querySelectorAll('img[data-src]').forEach(image=>observer.observe(image))}

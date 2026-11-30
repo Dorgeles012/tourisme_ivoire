@@ -1,0 +1,1 @@
+html[data-theme="dark"]{color-scheme:dark;--color-ink:#ecf2ee;--color-muted:#b6c6bd;--color-border:#36443c;background:#121a16;color:var(--color-ink)}html[data-theme="dark"] body,html[data-theme="dark"] .content-card,html[data-theme="dark"] .auth-card{background:#18231d;color:var(--color-ink)}html[data-theme="dark"] a{color:#f2a45e}

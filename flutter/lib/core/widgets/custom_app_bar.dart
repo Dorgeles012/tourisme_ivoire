@@ -1,0 +1,13 @@
+import 'package:material_ui/material_ui.dart';
+
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title;
+  final List<Widget>? actions;
+  const CustomAppBar({super.key, required this.title, this.actions});
+
+  @override
+  Widget build(BuildContext context) => AppBar(title: Text(title), actions: actions);
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+}

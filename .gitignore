@@ -1,0 +1,53 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+vendor/
+node_modules/
+
+# Lock files (keep composer.lock and pubspec.lock)
+*.lock
+!composer.lock
+!pubspec.lock
+
+# Storage & generated runtime files
+storage/uploads/*
+storage/logs/*
+storage/cache/*
+backend/storage/uploads/*
+!backend/storage/uploads/documents/
+!backend/storage/uploads/images/
+!backend/storage/uploads/videos/
+backend/storage/uploads/documents/*
+backend/storage/uploads/images/*
+backend/storage/uploads/videos/*
+backend/storage/logs/*
+backend/storage/cache/*
+!**/.gitkeep
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+**/build/
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs & temp
+*.log
+*.tmp
+*.bak
+.phpunit.result.cache

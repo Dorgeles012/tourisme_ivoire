@@ -1,0 +1,5 @@
+(function(){
+  const base=(window.APP_CONFIG?.apiBaseUrl||'').replace(/\/+$/,'');
+  async function request(path,options={}){const headers={'Accept':'application/json',...(options.headers||{})};const token=window.APP_CONFIG?.accessToken;if(token)headers.Authorization=`Bearer ${token}`;if(options.body&&!headers['Content-Type'])headers['Content-Type']='application/json';const response=await fetch(`${base}/${path.replace(/^\/+/, '')}`,{...options,headers});const body=await response.json().catch(()=>({success:false,message:'Réponse serveur illisible.'}));if(!response.ok||body.success===false)throw Object.assign(new Error(body.message||'Erreur API'),{status:response.status,data:body});return body.data;}
+  window.TourismeAPI={get:(path,query={})=>{const q=new URLSearchParams(query);return request(path+(q.size?'?'+q:''));},post:(path,data)=>request(path,{method:'POST',body:JSON.stringify(data)}),put:(path,data)=>request(path,{method:'PUT',body:JSON.stringify(data)}),del:path=>request(path,{method:'DELETE'})};
+})();

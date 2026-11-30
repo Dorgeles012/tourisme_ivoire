@@ -1,0 +1,54 @@
+:root {
+  /* Palette Tourisme Ivoire */
+  --color-emerald-950: #06251c;
+  --color-emerald-900: #0b3d2e;
+  --color-emerald-800: #11523f;
+  --color-emerald-700: #186b52;
+  --color-emerald-100: #e3f1ec;
+  --color-emerald-50: #f2f8f5;
+
+  --color-terracotta-600: #d95d16;
+  --color-terracotta-500: #e86f1c;
+  --color-terracotta-400: #f58d42;
+  --color-terracotta-100: #fdf0e6;
+
+  --color-gold-600: #b88614;
+  --color-gold-500: #d4a017;
+  --color-gold-100: #fbf5e0;
+
+  --color-ivory-100: #faf7f2;
+  --color-ivory-200: #f2ece2;
+  --color-white: #ffffff;
+  --color-ink-900: #131c19;
+  --color-ink-700: #33413c;
+  --color-ink-500: #5c6b65;
+  --color-ink-400: #879690;
+  --color-border: #e3dfd6;
+  --color-border-strong: #cfc9bc;
+
+  --color-danger: #c63737;
+  --color-success: #1b7f4b;
+  --color-warning: #c87f12;
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Spacing & Layout */
+  --container-max: 1280px;
+  --header-height: 76px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 2px 6px rgba(19, 28, 25, 0.04);
+  --shadow-sm: 0 6px 18px rgba(19, 28, 25, 0.06);
+  --shadow-md: 0 14px 36px rgba(19, 28, 25, 0.09);
+  --shadow-lg: 0 24px 60px rgba(11, 61, 46, 0.14);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

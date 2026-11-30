@@ -1,0 +1,11 @@
+(() => {
+    const grid=document.getElementById('mediaGrid');
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    if(grid){
+        const load=async()=>{const q=document.getElementById('mediaSearch').value.trim();const r=await AdminAPI.get('/api/v1/media?per_page=100'+(q?'&search='+encodeURIComponent(q):''));const items=Array.isArray(r?.data)?r.data:[];grid.innerHTML=items.map(m=>`<article class="card media-card"><div class="media-preview">${String(m.mime_type||'').startsWith('image/')?`<img src="${esc(m.url)}" alt="${esc(m.alt_text||m.original_name)}" loading="lazy">`:`<span>${esc(m.mime_type||'Fichier')}</span>`}</div><div class="card-body"><strong>${esc(m.original_name)}</strong><small>${esc(m.mime_type)} · ${Math.ceil((Number(m.size)||0)/1024)} Ko</small><div class="toolbar"><button class="btn btn-outline btn-sm" data-copy="${esc(m.url)}">Copier URL</button><button class="btn btn-danger btn-sm" data-remove="${esc(m.id)}">Supprimer</button></div></div></article>`).join('')||'<p>Aucun média trouvé.</p>';};
+        load();document.getElementById('mediaSearch').addEventListener('keydown',e=>{if(e.key==='Enter')load()});
+        grid.addEventListener('click',async e=>{const copy=e.target.closest('[data-copy]');if(copy){await navigator.clipboard.writeText(copy.dataset.copy);Toast.success('URL copiée.');}const del=e.target.closest('[data-remove]');if(del&&confirm('Supprimer ce fichier ?')){const r=await AdminAPI.del('/api/v1/media/'+del.dataset.remove);if(r?.success){Toast.success(r.message);load()}else Toast.error(r?.message||'Suppression impossible.')}});
+    }
+    const form=document.getElementById('mediaUploadForm');
+    if(form)form.addEventListener('submit',async e=>{e.preventDefault();const files=[...document.getElementById('mediaFiles').files];const q=document.getElementById('uploadQueue');q.textContent='';for(const file of files){const row=document.createElement('p');row.textContent=`${file.name} : importation…`;q.append(row);const data=new FormData();data.append('file',file);const r=await AdminAPI.upload('/api/v1/media/upload',data);row.textContent=`${file.name} : ${r?.success?'importé':(r?.message||'échec')}`;row.dataset.state=r?.success?'success':'error';} });
+})();

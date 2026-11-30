@@ -1,0 +1,1 @@
+document.querySelectorAll('[data-live-search]').forEach(form=>form.addEventListener('submit',event=>{const input=form.querySelector('input[name="q"]');if(!input?.value.trim()){event.preventDefault();input?.focus()}}));
