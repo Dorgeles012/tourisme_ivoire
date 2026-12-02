@@ -3,7 +3,17 @@
  * Back Office - Header
  */
 $adminUser = json_decode($_COOKIE['admin_user'] ?? '{}', true);
+$headerConfig = (static function (): array {
+    return require __DIR__ . '/../config/config.php';
+})();
+$apiBaseUrl = rtrim((string) $headerConfig['api']['base_url'], '/');
+$apiBaseUrl = preg_replace('#/api/v1$#i', '', $apiBaseUrl) ?? $apiBaseUrl;
 ?>
+<script>
+window.APP_CONFIG = Object.assign(window.APP_CONFIG || {}, {
+    apiBase: <?= json_encode($apiBaseUrl, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>
+});
+</script>
 <header class="admin-header">
     <div style="display:flex; align-items:center; gap:16px;">
         <button class="btn-icon" onclick="toggleSidebar()" style="display:none;" id="menuToggle">☰</button>

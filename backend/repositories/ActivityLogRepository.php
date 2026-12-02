@@ -8,7 +8,13 @@ class ActivityLogRepository extends BaseRepository
 
     public function log(int $userId, string $action, string $entityType, ?int $entityId = null, ?array $oldValues = null, ?array $newValues = null): int
     {
-        return $this->create([
+        $stmt = $this->db()->prepare(
+            'INSERT INTO activity_logs
+                (user_id, action, entity_type, entity_id, old_values, new_values, ip_address, user_agent)
+             VALUES
+                (:user_id, :action, :entity_type, :entity_id, :old_values, :new_values, :ip_address, :user_agent)'
+        );
+        $stmt->execute([
             'user_id' => $userId,
             'action' => $action,
             'entity_type' => $entityType,
@@ -18,6 +24,8 @@ class ActivityLogRepository extends BaseRepository
             'ip_address' => $_SERVER['REMOTE_ADDR'] ?? null,
             'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null,
         ]);
+
+        return (int) $this->db()->lastInsertId();
     }
 
     public function findByEntity(string $entityType, int $entityId): array

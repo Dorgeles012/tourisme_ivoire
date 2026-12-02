@@ -4,6 +4,8 @@
  * Tourisme Ivoire Administration
  */
 $pageTitle = 'Connexion - Tourisme Ivoire Admin';
+$loginConfig = require __DIR__ . '/../config/config.php';
+$apiBaseUrl = rtrim((string) $loginConfig['api']['base_url'], '/');
 ?>
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
@@ -56,7 +58,7 @@ $pageTitle = 'Connexion - Tourisme Ivoire Admin';
         </div>
     </div>
     <script>
-    const API_BASE = '<?= defined("API_BASE_URL") ? API_BASE_URL : "http://localhost:8000" ?>';
+    const API_BASE = <?= json_encode($apiBaseUrl, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
 
     async function handleLogin(e) {
         e.preventDefault();
@@ -67,7 +69,7 @@ $pageTitle = 'Connexion - Tourisme Ivoire Admin';
         alert.style.display = 'none';
 
         try {
-            const res = await fetch(API_BASE + '/api/v1/auth/login', {
+            const res = await fetch(API_BASE + '/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -75,34 +77,38 @@ $pageTitle = 'Connexion - Tourisme Ivoire Admin';
                     password: document.getElementById('password').value
                 })
             });
-            const data = await res.json();
+            const responseText = await res.text();
+            let data;
+            try {
+                data = JSON.parse(responseText);
+            } catch {
+                throw new Error(`Réponse API invalide (HTTP ${res.status}).`);
+            }
 
-            if (data.success && data.data) {
+            if (res.ok && data.success && data.data?.token && data.data?.user) {
                 // Check if user is super_admin
-                const role = data.data.user?.role_name || data.data.user?.role?.name || '';
+                const user = data.data.user;
+                const role = user.role_name || (typeof user.role === 'string' ? user.role : user.role?.name) || '';
                 if (role !== 'super_admin') {
-                    alert.textContent = 'Accès refusé. Seuls les super administrateurs peuvent accéder au Back Office.';
-                    alert.style.display = 'block';
-                    btn.disabled = false;
-                    btn.textContent = 'Se connecter';
-                    return;
+                    throw new Error('Accès refusé. Seuls les super administrateurs peuvent accéder au Back Office.');
                 }
 
                 localStorage.setItem('admin_token', data.data.token);
                 localStorage.setItem('admin_refresh_token', data.data.refresh_token || '');
-                localStorage.setItem('admin_user', JSON.stringify(data.data.user));
-                window.location.href = '/backoffice/pages/dashboard.php';
+                localStorage.setItem('admin_user', JSON.stringify(user));
+                window.location.assign(new URL('dashboard.php', window.location.href).toString());
             } else {
-                alert.textContent = data.message || 'Erreur de connexion.';
-                alert.style.display = 'block';
+                throw new Error(data.message || `Échec de connexion (HTTP ${res.status}).`);
             }
         } catch (err) {
-            alert.textContent = 'Erreur réseau. Vérifiez votre connexion.';
+            alert.textContent = err instanceof TypeError
+                ? 'Impossible de joindre l’API. Vérifiez son URL dans API_BASE_URL et que le serveur API est démarré.'
+                : (err.message || 'Erreur de connexion.');
             alert.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Se connecter';
         }
-
-        btn.disabled = false;
-        btn.textContent = 'Se connecter';
     }
     </script>
 </body>
