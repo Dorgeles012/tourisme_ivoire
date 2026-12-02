@@ -114,7 +114,16 @@ function toggleDarkMode() {
 
 // ========== Sidebar ==========
 function toggleSidebar() {
-    document.querySelector('.admin-sidebar')?.classList.toggle('open');
+    const sidebar = document.getElementById('sidebar');
+    const isOpen = sidebar?.classList.toggle('open') ?? false;
+    document.getElementById('sidebarOverlay')?.classList.toggle('visible', isOpen);
+    document.getElementById('menuToggle')?.setAttribute('aria-expanded', String(isOpen));
+}
+
+function closeSidebar() {
+    document.getElementById('sidebar')?.classList.remove('open');
+    document.getElementById('sidebarOverlay')?.classList.remove('visible');
+    document.getElementById('menuToggle')?.setAttribute('aria-expanded', 'false');
 }
 
 // ========== Status Badge ==========
@@ -179,9 +188,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // Highlight active sidebar link
     const currentPath = window.location.pathname;
     document.querySelectorAll('.sidebar-nav a').forEach(link => {
-        if (link.getAttribute('href') && currentPath.includes(link.getAttribute('href'))) {
+        const linkPath = new URL(link.href, window.location.origin).pathname;
+        const isCurrentPage = currentPath === linkPath;
+        const isCurrentModule = linkPath.endsWith('/index.php')
+            && currentPath.startsWith(linkPath.slice(0, -'index.php'.length));
+        if (isCurrentPage || isCurrentModule) {
             link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
         }
+    });
+
+    document.getElementById('menuToggle')?.addEventListener('click', toggleSidebar);
+    document.getElementById('sidebarClose')?.addEventListener('click', closeSidebar);
+    document.getElementById('sidebarOverlay')?.addEventListener('click', closeSidebar);
+    document.querySelectorAll('.sidebar-nav a').forEach(link => link.addEventListener('click', closeSidebar));
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 900) closeSidebar();
     });
 });
 

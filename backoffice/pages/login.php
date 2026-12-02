@@ -14,31 +14,15 @@ $apiBaseUrl = rtrim((string) $loginConfig['api']['base_url'], '/');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $pageTitle ?></title>
     <link rel="stylesheet" href="/backoffice/assets/css/admin.css">
-    <style>
-        .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #E67E22 0%, #27AE60 100%); }
-        .login-card { background: #fff; border-radius: 16px; padding: 48px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-        .login-logo { text-align: center; margin-bottom: 32px; }
-        .login-logo h1 { font-size: 28px; font-weight: 700; color: #E67E22; margin: 0; }
-        .login-logo p { color: #666; margin-top: 8px; font-size: 14px; }
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 6px; font-weight: 500; color: #333; font-size: 14px; }
-        .form-group input { width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; transition: border-color 0.3s; box-sizing: border-box; }
-        .form-group input:focus { border-color: #E67E22; outline: none; }
-        .btn-login { width: 100%; padding: 14px; background: #E67E22; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.3s; }
-        .btn-login:hover { background: #d35400; }
-        .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
-        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; display: none; }
-        .alert-error { background: #fee; color: #c0392b; border: 1px solid #f5c6cb; }
-        .remember-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; font-size: 14px; }
-        .remember-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #666; }
-    </style>
 </head>
 <body>
     <div class="login-page">
         <div class="login-card">
             <div class="login-logo">
-                <h1>🌴 Tourisme Ivoire</h1>
-                <p>Panneau d'administration</p>
+                <span class="login-brand-mark">TI</span>
+                <span class="login-kicker">ESPACE SÉCURISÉ</span>
+                <h1>Tourisme Ivoire</h1>
+                <p>Connectez-vous à votre espace d’administration.</p>
             </div>
             <div id="alert" class="alert alert-error"></div>
             <form id="loginForm" onsubmit="handleLogin(event)">
@@ -51,10 +35,11 @@ $apiBaseUrl = rtrim((string) $loginConfig['api']['base_url'], '/');
                     <input type="password" id="password" name="password" required placeholder="Votre mot de passe" minlength="8">
                 </div>
                 <div class="remember-row">
-                    <label><input type="checkbox" id="remember"> Se souvenir de moi</label>
+                    <label><input type="checkbox" id="remember"> Garder ma session ouverte</label>
                 </div>
                 <button type="submit" class="btn-login" id="btnLogin">Se connecter</button>
             </form>
+            <p class="login-footnote"><span class="status-dot"></span>Accès réservé aux super administrateurs</p>
         </div>
     </div>
     <script>

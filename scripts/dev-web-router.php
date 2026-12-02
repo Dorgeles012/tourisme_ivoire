@@ -38,7 +38,13 @@ if (str_starts_with($requestPath, '/backoffice/')) {
         return true;
     }
 
-    $mimeType = function_exists('mime_content_type') ? mime_content_type($target) : false;
+    $extension = strtolower(pathinfo($target, PATHINFO_EXTENSION));
+    $mimeTypes = [
+        'css' => 'text/css; charset=UTF-8',
+        'js' => 'text/javascript; charset=UTF-8',
+        'woff2' => 'font/woff2',
+    ];
+    $mimeType = $mimeTypes[$extension] ?? (function_exists('mime_content_type') ? mime_content_type($target) : false);
     if (is_string($mimeType)) {
         header('Content-Type: ' . $mimeType);
     }
